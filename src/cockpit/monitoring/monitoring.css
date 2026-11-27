@@ -1302,3 +1302,10 @@
 
 /* Cards: an odd number of data points ends with a full-width block, never an empty slot */
 .msm-table-wrap[data-view='cards'] .msm-row > td.msm-cell--wide { grid-column: 1 / -1; }
+
+/* Stores head: title and count, then the search on the left; filters, view toggle and edit grouped on the right */
+.msm-card:has(.msm-table) .msm-head > .v2-section-header__title, .msm-card:has(.msm-table) .msm-head > .v2-section-header__note { order: 0; }
+.msm-card:has(.msm-table) .msm-head > .msm-head__search { order: 1; flex: 0 1 350px; margin-inline: var(--cp-spacing-small) auto; }
+.msm-card:has(.msm-table) .msm-head > .msm-head__filters { order: 2; }
+.msm-card:has(.msm-table) .msm-head > .msm-viewtoggle { order: 3; margin-inline-start: 0; }
+.msm-card:has(.msm-table) .msm-head > .msm-edit { order: 4; margin-inline-start: 0; }
