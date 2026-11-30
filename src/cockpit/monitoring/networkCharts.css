@@ -1,0 +1,7 @@
+/* Chart bars: HTML boxes with a fully rounded cap (Cape pill radius token) */
+.net__plot { isolation: isolate; }
+.net__bar { position: absolute; z-index: 0; border-start-start-radius: var(--cp-border-radius-pill); border-start-end-radius: var(--cp-border-radius-pill); }
+.net__plot svg { z-index: 1; pointer-events: none; }
+.net__bar--actual { background: var(--cp-chart-color-branded-high); }
+.net__bar--proj { background: var(--cp-chart-color-neutral-low); }
+.net__bar--flat { border-start-start-radius: var(--cp-border-radius-none); border-start-end-radius: var(--cp-border-radius-none); }

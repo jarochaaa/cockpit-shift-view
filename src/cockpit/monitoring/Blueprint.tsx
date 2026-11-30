@@ -80,10 +80,9 @@ const BLOCKS: Record<string, Block> = {
     roles: ['decide', 'act'],
     n: 3,
     name: 'Alerts',
-    role: 'Decision making and action triggering.',
-    goes: 'Pre-digested alerts by severity (Critical, At risk, For info): what happened, the likely cause and the suggested action (Solve or Dismiss).',
-    why: 'It sits beside the data and stays open, so the next step is never hunted for. It is the bridge from reading to acting.',
-    vision: true,
+    role: 'Early warning and a way into the store.',
+    goes: 'Proactive alerts grouped under Today and Previous days, in three states (Critical now, Trending, Recovered). Each row has the metric with counts and the change versus yesterday, and opens the store. No actions on the Overview. Campaign context and the edit control are End Vision only.',
+    why: 'It sits beside the data and stays open, so a metric heading for its threshold is seen before it passes it. Alerts first, averages below.',
     skeleton: 'cards',
   },
 };

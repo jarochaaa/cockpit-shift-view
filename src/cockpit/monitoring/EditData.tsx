@@ -17,7 +17,7 @@ export function EditData({ block, title, selected, onChange, label, hint, availa
   const [q, setQ] = useState('');
   const cfg = BLOCKS[block];
   const needle = q.trim().toLowerCase();
-  const options = cfg.options.filter((k) => (!available || available(k)) && (!needle || `${label(k)} ${CAT[k] ?? ''} ${hint?.(k) ?? ''}`.toLowerCase().includes(needle)));
+  const options = cfg.options.filter((k) => (!available || available(k)) && (!needle || `${label(k)} ${t(`msm.cat.${CAT[k]}`, { defaultValue: CAT[k] ?? '' })} ${hint?.(k) ?? ''}`.toLowerCase().includes(needle)));
   const full = selected.length >= cfg.capacity;
   const groups = options.reduce<{ head: string; keys: string[] }[]>((acc, k) => {
     const last = acc[acc.length - 1];
@@ -46,6 +46,7 @@ export function EditData({ block, title, selected, onChange, label, hint, availa
             </>
           }
         >
+          <p className="msm-edit__helper">{t('msm.edit.helper')}</p>
           <p className="msm-edit__count" aria-live="polite">
             {t('msm.edit.count', { n: selected.length, max: cfg.capacity })}
             {full && <span> · {t('msm.edit.full')}</span>}
@@ -56,7 +57,7 @@ export function EditData({ block, title, selected, onChange, label, hint, availa
           </label>
           {groups.map((g) => (
             <section key={g.head} className="msm-edit__sec">
-              <h3 className="msm-edit__group">{g.head}</h3>
+              <h3 className="msm-edit__group">{t(`msm.cat.${g.head}`, { defaultValue: g.head })}</h3>
               <ul className="msm-edit__box">
                 {g.keys.map((k) => {
                   const on = selected.includes(k);

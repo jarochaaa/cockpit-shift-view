@@ -1,6 +1,10 @@
 import { useMobile } from '../v2/useMobile';
 import { IconButton } from '../../cape/IconButton';
 import { useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { ContextItem } from '../../domain/context';
+import { clipMessage, formatRange, isMockKind } from '../../domain/context';
 import { Button } from '../../cape/Button';
 import { Tag } from '../../cape/Tag';
 import { CapeIcon } from '../legacy/icons';
@@ -10,30 +14,19 @@ import { AiIcon } from './AiIcon';
 /** For now every message uses the branded (purple) tone. */
 const BANNER_TONE = 'branded' as const;
 
-type Tone = 'branded' | 'warning' | 'success';
-
-/** One thing happening this week that can move the numbers below. Fictional, built from the interview findings. */
-export interface News {
-  id: string;
-  tone: Tone;
-  kind: string;
-  range: string;
+/** Extra reading for the "See details" drawer of the seeded items (fictional, built from the interview findings). Items added by the team show their own message and local note. */
+export interface Detail {
   title: string;
-  text: string;
   context: string;
   impact: { metric: string; expect: string }[];
   doNow: { label: string; why: string }[];
   ai: string[];
 }
 
-export const NEWS: News[] = [
-  {
-    id: 'bf',
-    tone: 'branded',
-    kind: 'Black Friday',
-    range: 'Nov 27 – 30',
+const DETAILS: Record<string, Detail> = {
+
+  bf: {
     title: 'Black Friday weekend',
-    text: 'Orders +35% vs forecast from 18:00. Late orders and Assignment time are expected to rise.',
     context:
       'Black Friday weekend starts Thursday evening. Last year demand peaked between 18:00 and 23:00, with the first late orders about 40 minutes after the peak started. Forecast for this year is +35% orders vs a normal weekend.',
     impact: [
@@ -52,13 +45,8 @@ export const NEWS: News[] = [
       'A small rise in Fail rate (under 1 pt) is expected: substitutions grow with volume.',
     ],
   },
-  {
-    id: 'gd',
-    tone: 'success',
-    kind: 'Groceries Day',
-    range: 'Nov 24 – 25',
+  gd: {
     title: 'Groceries Day cashback',
-    text: 'Cashback 30% from 18:00 to 23:00. Orders +22% vs forecast; Partial fulfilment may rise.',
     context:
       'Groceries Day gives 30% cashback between 18:00 and 23:00 in the UAE. Promo baskets lean on a short list of SKUs, so stock-outs show up quickly in Partial fulfilment and Fail rate.',
     impact: [
@@ -72,13 +60,8 @@ export const NEWS: News[] = [
       'Orders above forecast with Prep time on target reflect demand, not a store issue.',
     ],
   },
-  {
-    id: 'rain',
-    tone: 'warning',
-    kind: 'Heavy rain',
-    range: 'Nov 26 – 27',
+  rain: {
     title: 'Heavy rain in Alexandria and Cairo',
-    text: 'Heavy rain in Alexandria and Cairo. Rider supply −15%; Rider waiting (AWT) may exceed target.',
     context:
       'Heavy rain is forecast for Alexandria and Cairo on Nov 26 and 27, the first big storm of the Egyptian winter. Rain usually slows deliveries and lowers rider supply by about 15%, so ready orders wait longer at the store.',
     impact: [
@@ -95,14 +78,14 @@ export const NEWS: News[] = [
       'Late orders with Assignment time on target point to delivery time, not to picker coverage.',
     ],
   },
-];
+};
 
-const MAX = 96;
-const clip = (s: string) => (s.length > MAX ? `${s.slice(0, MAX - 1).trimEnd()}…` : s);
-
-/** News banner: the text drifts slowly; the pointer pauses it, eases it to the middle and reveals the actions. */
-export function NewsBanner() {
-  const [i, setI] = useState(0);
+/** Forecast banner: the text drifts slowly; the pointer pauses it, eases it to the middle and reveals the actions. Hidden items are skipped; with none shown the banner is not rendered. */
+export function NewsBanner({ items, info, onEdit }: { items: ContextItem[]; info: (k: string) => ReactNode; onEdit: () => void }) {
+  const { t, i18n } = useTranslation();
+  const vis = items.filter((x) => x.visible);
+  const [cur, setI] = useState(0);
+  const i = Math.min(cur, Math.max(0, vis.length - 1));
   const mobile = useMobile();
   const [hover, setHover] = useState(false);
   const [playing, setPlaying] = useState(true);
@@ -112,15 +95,18 @@ export function NewsBanner() {
   const state = useRef<{ x: number | null }>({ x: null });
   const pausedRef = useRef(false);
   const playingRef = useRef(true);
+  const count = vis.length;
   pausedRef.current = paused;
   playingRef.current = playing;
   const go = (k: number) => {
     state.current = { x: null };
-    setI((k + NEWS.length) % NEWS.length);
+    setI((k + count) % Math.max(1, count));
   };
+  const range = (n: ContextItem) => formatRange(n.from, n.to, i18n.language);
 
   // Ticker loop: slow drift toward the start edge, a gentle ease to the centre while the pointer is over the banner.
   useEffect(() => {
+    if (!count) return;
     slides.current.forEach((sl, k) => {
       if (k !== i) sl?.querySelector<HTMLElement>('.msm-news__main')?.style.removeProperty('transform');
     });
@@ -153,23 +139,33 @@ export function NewsBanner() {
     const id = window.setInterval(tick, 16);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [i]);
+  }, [i, count]);
 
-  const current = open ? NEWS.find((n) => n.id === open.id) : undefined;
+  const current = open ? vis.find((n) => n.id === open.id) : undefined;
+  if (!count) return null;
 
   return (
     <>
-      <div className={`msm-news${paused ? ' is-paused' : ''}`} role="region" aria-roledescription="carousel" aria-label="This week" onMouseEnter={() => !mobile && setHover(true)} onMouseLeave={() => setHover(false)} onFocus={() => !mobile && setHover(true)} onBlur={() => setHover(false)}>
+      <div className={`msm-news${paused ? ' is-paused' : ''}`} role="region" aria-roledescription="carousel" aria-label={t('msm.ctx.forecast')} onMouseEnter={() => !mobile && setHover(true)} onMouseLeave={() => setHover(false)} onFocus={() => !mobile && setHover(true)} onBlur={() => setHover(false)}>
         <div className="msm-news__track" style={{ marginInlineStart: `${-i * 100}%` }}>
-          {NEWS.map((n, k) => {
+          {vis.map((n, k) => {
             return (
-              <div key={n.id} ref={(el) => void (slides.current[k] = el)} className={`msm-news__slide msm-news__slide--${BANNER_TONE}`} aria-hidden={k !== i}>
+              <div key={n.id} ref={(el) => void (slides.current[k] = el)} className={`msm-news__slide msm-news__slide--${BANNER_TONE}`} aria-hidden={k !== i} {...(k !== i ? { inert: true } : {})}>
                 <div className="msm-news__main">
+                  <span className="msm-news__lead">
+                    <b className="msm-news__title">{t('msm.ctx.forecast')}</b>
+                    {info('forecastBanner')}
+                  </span>
                   <Tag size="small" status={BANNER_TONE}>
-                    {n.kind}
+                    {n.title}
                   </Tag>
-                  <span className="msm-news__range">{n.range}</span>
-                  <span className="msm-news__text">{clip(n.text)}</span>
+                  {isMockKind(n.kind) && (
+                    <Tag size="small" status="neutral">
+                      {t('msm.ctx.mock')}
+                    </Tag>
+                  )}
+                  <span className="msm-news__range">{range(n)}</span>
+                  <span className="msm-news__text">{clipMessage(n.message)}</span>
                 </div>
                 <div className="msm-news__actions">
                   <Button size="small" variant="secondary" status="inverse" className="msm-news__btn" tabIndex={k === i ? 0 : -1} onClick={() => setOpen({ id: n.id })}>
@@ -180,7 +176,7 @@ export function NewsBanner() {
             );
           })}
         </div>
-        {NEWS.length > 1 && (
+        {count > 1 && (
           <>
             <IconButton className="msm-news__arrow msm-news__arrow--prev" aria-label="Previous" onClick={() => go(i - 1)}>
               <CapeIcon name="chevronLeft" size={18} />
@@ -198,19 +194,25 @@ export function NewsBanner() {
               <CapeIcon name="play" size={12} />
             )}
           </IconButton>
-          {NEWS.length > 1 &&
-            NEWS.map((n, k) => (
-              <button key={n.id} type="button" aria-label={`${n.kind}, ${k + 1} of ${NEWS.length}`} aria-current={k === i} className={`msm-news__dot msm-news__dot--${BANNER_TONE}${k === i ? ' is-on' : ''}`} onClick={() => go(k)} />
+          {count > 1 &&
+            vis.map((n, k) => (
+              <button key={n.id} type="button" aria-label={`${n.title}, ${k + 1} / ${count}`} aria-current={k === i} className={`msm-news__dot msm-news__dot--${BANNER_TONE}${k === i ? ' is-on' : ''}`} onClick={() => go(k)} />
             ))}
+          <IconButton className="msm-news__edit" aria-label={t('msm.ctx.edit')} title={t('msm.ctx.edit')} onClick={onEdit}>
+            <CapeIcon name="edit" size={14} />
+          </IconButton>
         </div>
       </div>
-      {current && open && <NewsDrawer n={current} focus={open.focus} onClose={() => setOpen(null)} />}
+      {current && open && <NewsDrawer n={current} range={range(current)} focus={open.focus} onClose={() => setOpen(null)} />}
     </>
   );
 }
 
 /** More info window: the same right-hand drawer the app uses everywhere else. */
-function NewsDrawer({ n, focus, onClose }: { n: News; focus?: 'actions'; onClose: () => void }) {
+function NewsDrawer({ n: item, range, focus, onClose }: { n: ContextItem; range: string; focus?: 'actions'; onClose: () => void }) {
+  const { t } = useTranslation();
+  const d = DETAILS[item.id];
+  const n = { title: d?.title ?? item.title, kind: item.title, range, context: d?.context ?? item.message, impact: d?.impact ?? [], doNow: d?.doNow ?? [], ai: d?.ai ?? [] };
   const actionsRef = useRef<HTMLElement>(null);
   useEffect(() => {
     if (focus === 'actions') actionsRef.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
@@ -235,7 +237,9 @@ function NewsDrawer({ n, focus, onClose }: { n: News; focus?: 'actions'; onClose
         <section>
           <h3>What is happening</h3>
           <p>{n.context}</p>
+          {item.note && <p>{t('msm.am.note', { note: item.note })}</p>}
         </section>
+        {n.impact.length > 0 && (
         <section>
           <h3>Expected impact on the numbers below</h3>
           <div className="msm-impact">
@@ -247,6 +251,7 @@ function NewsDrawer({ n, focus, onClose }: { n: News; focus?: 'actions'; onClose
             ))}
           </div>
         </section>
+        )}
         {n.doNow.length > 0 && (
         <section ref={actionsRef} className={focus === 'actions' ? 'msm-dr__focus' : undefined}>
           <h3>What you can do</h3>
@@ -262,6 +267,7 @@ function NewsDrawer({ n, focus, onClose }: { n: News; focus?: 'actions'; onClose
           </ul>
         </section>
         )}
+        {n.ai.length > 0 && (
         <section className="msm-modal__ai">
           <h3>
             <AiIcon size={18} /> AI suggestions: how to read the data
@@ -275,6 +281,7 @@ function NewsDrawer({ n, focus, onClose }: { n: News; focus?: 'actions'; onClose
             ))}
           </ul>
         </section>
+        )}
       </div>
     </Drawer>
   );

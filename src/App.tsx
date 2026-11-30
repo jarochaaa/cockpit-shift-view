@@ -6,6 +6,7 @@ import { IATable } from './board/IATable';
 import { CLUSTERS } from './board/iaData';
 import { useEffect, useReducer, useState } from 'react';
 import { Hints } from './board/Hints';
+import { ConceptsDrawer } from './cockpit/monitoring/ConceptsDrawer';
 import { Navigator } from './board/Navigator';
 import { CockpitLegacy } from './cockpit/legacy/CockpitLegacy';
 import { CockpitV2 } from './cockpit/v2/CockpitV2';
@@ -47,9 +48,10 @@ export default function App() {
   // Expanded: only the product fills the window; a floating button brings the prototype UI back.
   const [expanded, setExpanded] = useState(true);
   const [iaOpen, setIaOpen] = useState(false);
+  const [cxOpen, setCxOpen] = useState(false);
   useEffect(() => {
     if (!expanded) return;
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.pd-layer') && setExpanded(false);
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && !document.querySelector('.pd-layer, .msm-cx-layer') && setExpanded(false);
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
   }, [expanded]);
@@ -132,6 +134,10 @@ export default function App() {
                   <CapeIcon name="group" size={20} />
                   Information Architecture
                 </button>
+                <button type="button" className="version-switch" aria-haspopup="dialog" onClick={() => setCxOpen(true)}>
+                  <CapeIcon name="bolt" size={20} />
+                  End-Vision concepts
+                </button>
                 <button type="button" className="version-switch" onClick={() => window.open(DISCOVERY_REPORT, '_blank', 'noopener,noreferrer')}>
                   <CapeIcon name="info" size={20} />
                   Discovery Report
@@ -190,6 +196,7 @@ export default function App() {
         </section>
       </div>
       {iaOpen && <IATable onClose={() => setIaOpen(false)} />}
+      {cxOpen && <ConceptsDrawer onClose={() => setCxOpen(false)} dark={dark} dir={s.lang === 'ar' ? 'rtl' : 'ltr'} />}
     </div>
   );
 }

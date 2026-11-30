@@ -14,8 +14,8 @@
 .msm-sheet-backdrop { position: fixed; inset: 0; z-index: 45; background: var(--cp-base-color-overlay); }
 .msm-sheet { position: fixed; z-index: 50; inset-inline: 0; bottom: 0; box-sizing: border-box; max-height: 80dvh; padding: var(--cp-spacing-small) 0 calc(var(--cp-spacing-large) + env(safe-area-inset-bottom)); border-radius: var(--cp-base-border-radius-large) var(--cp-base-border-radius-large) 0 0; background: var(--cp-base-color-flat); box-shadow: var(--cp-base-elevation-highest); }
 .msm-sheet__grab { display: block; width: 40px; height: 4px; margin: 0 auto var(--cp-spacing-small); border-radius: var(--cp-border-radius-tiny); background: var(--cp-border-color-high); }
-.msm-sheet__head { display: flex; align-items: center; gap: var(--cp-spacing-small); padding-inline: var(--cp-spacing-large); }
-.msm-sheet__head h2 { flex: 1; margin: 0; display: inline-flex; align-items: center; gap: var(--cp-spacing-xsmall); font-size: var(--cp-font-size-large); font-weight: var(--cp-font-weight-bold); color: var(--cp-text-color-danger); }
+.msm-sheet__head { display: flex; align-items: center; gap: var(--cp-spacing-small); padding: var(--cp-spacing-small) var(--cp-spacing-large) var(--cp-spacing-medium); }
+.msm-sheet__head h2 { flex: none; margin: 0; display: inline-flex; align-items: center; gap: var(--cp-spacing-xsmall); font-size: var(--cp-font-size-large); font-weight: var(--cp-font-weight-bold); color: var(--cp-text-color-danger); }
 .msm-sheet .msm-attention__note { padding-inline: var(--cp-spacing-large); }
 .msm-sheet__list { display: flex; align-items: stretch; gap: var(--cp-spacing-small); margin: 0; padding: var(--cp-spacing-medium) var(--cp-spacing-large) var(--cp-spacing-small); list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; }
 .msm-sheet__list > li { flex: 0 0 min(188px, 52vw); scroll-snap-align: start; display: flex; }
@@ -64,7 +64,6 @@
 .cockpit--v2[data-mobile] .msm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
 /* Sheet cards are tall and narrow so more of them fit in the horizontal scroll */
-.msm-sheet .msm-legend { padding-inline: var(--cp-spacing-large); margin-top: var(--cp-spacing-small); margin-bottom: 0; }
 .msm-sheet .msm-fchip::after { display: none; }
 .msm-sheet .msm-acard { position: relative; gap: var(--cp-spacing-small); }
 .msm-sheet__list { scroll-padding-inline: var(--cp-spacing-large); }
@@ -180,3 +179,16 @@
 
 /* Mobile store cards: same rule, the last odd data point spans the full row */
 .cockpit--v2[data-mobile] .msm-row > td.msm-cell--wide { grid-column: 1 / -1; }
+
+/* Alerts sheet: flat rows separated by dividers (no cards), scrolling sideways. Today then Previous days are consecutive groups, each with a small heading that stays in view. */
+.msm-sfeed { display: flex; align-items: stretch; gap: 0; margin: 0; padding: var(--cp-spacing-small) 0; list-style: none; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--cp-spacing-large); -webkit-overflow-scrolling: touch; }
+.msm-sfeed > li.msm-agroup { flex: none; display: flex; flex-direction: column; }
+.msm-sfeed .msm-agroup__head { position: sticky; top: auto; inset-inline-start: 0; width: max-content; padding: 0 var(--cp-spacing-large) var(--cp-spacing-small); border: 0; background: transparent; }
+.msm-sfeed .msm-agroup__head:hover { background: transparent; }
+.msm-sfeed .msm-agroup__list { flex: 1; display: flex; flex-direction: row; }
+.msm-sfeed .msm-agroup__list > li, .msm-sfeed .msm-agroup__list > li + li { flex: 0 0 min(280px, 78vw); display: flex; border-top: 0; border-inline-end: 1px solid var(--cp-border-color-normal); scroll-snap-align: start; }
+.msm-sfeed .msm-agroup__list > li:last-child { border-inline-end: 0; }
+.msm-sfeed > li.msm-agroup + li.msm-agroup > .msm-agroup__head { border: 0; }
+.msm-sfeed > li.msm-agroup + li.msm-agroup { margin-inline-start: var(--cp-spacing-large); padding-inline-start: var(--cp-spacing-large); border-inline-start: 1px solid var(--cp-border-color-high); }
+.msm-sfeed .msm-arow { height: 100%; padding: var(--cp-spacing-small) var(--cp-spacing-large); border-radius: 0; }
+.msm-sheet .msm-ctxedit__pop { inset-inline-end: 0; }

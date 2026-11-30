@@ -191,3 +191,10 @@
 .cockpit--v2 .pd-stage-row__meta { color: var(--cp-text-color-secondary); }
 .cockpit--v2 .pd-empty { color: var(--cp-text-color-tertiary); }
 .cockpit--v2 .lg-nav__link.is-disabled { color: var(--cp-base-color-overlay); }
+
+/* Picker team on the Cape store page: idle group header and the soft real-idle tint (End Vision). Legacy never renders these. */
+.cockpit--v2 .pd-team__group th { padding-block: var(--cp-spacing-small) 0; border-bottom: 0; background: var(--cp-base-color-flat); font-size: var(--cp-font-size-xsmall); font-weight: var(--cp-font-weight-semi-bold); color: var(--cp-text-color-tertiary); text-align: start; }
+.cockpit--v2 .pd-team__group th[colspan='2'] { border-inline-start: 1px solid var(--cp-border-color-normal); padding-inline-start: var(--cp-spacing-medium); }
+.cockpit--v2 .pd-team th .msm-info { margin-inline-start: var(--cp-spacing-xsmall); vertical-align: middle; }
+.cockpit--v2 .pd-team td.pd-team__idle--tint { background: var(--cp-feedback-color-warning-low); }
+.cockpit--v2 .pd-team td.pd-team__idle { white-space: nowrap; }

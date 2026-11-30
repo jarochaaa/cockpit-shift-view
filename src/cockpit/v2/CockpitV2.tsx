@@ -26,7 +26,8 @@ import { LIVE_STAGE_LABEL } from '../prod/Drawers';
 import { TeamTable } from '../prod/TeamTable';
 import { BoxState } from '../BoxState';
 import { TimingChart, TimingLegend } from '../TimingChart';
-import { Monitoring } from '../monitoring/Monitoring';
+import { Info, Monitoring } from '../monitoring/Monitoring';
+import '../monitoring/strings';
 import { useBlueprint, useDark, useMvp } from '../tier';
 import { Blueprint } from '../monitoring/Blueprint';
 import { useMobile } from './useMobile';
@@ -418,7 +419,7 @@ export function CockpitV2({ s, dispatch, rationales = true }: { s: State; dispat
                   title="Picker team"
                 />
                 <BoxState state={refreshing ? { status: 'loading' } : o.team} lines={6}>
-                  {(rows) => <div className="v2-card v2-card--table">{rows.length ? <TeamTable rows={rows} sort={s.sort} onSort={(k) => dispatch({ type: 'sort', key: k })} /> : <p className="v2-empty">No picker data available for this time range.</p>}</div>}
+                  {(rows) => <div className="v2-card v2-card--table">{rows.length ? <TeamTable rows={rows} sort={s.sort} onSort={(k) => dispatch({ type: 'sort', key: k })} extra={{ info: (k) => <Info k={k} />, tint: !mvp }} /> : <p className="v2-empty">No picker data available for this time range.</p>}</div>}
                 </BoxState>
               </div>
             </section>

@@ -6,7 +6,7 @@ export type TimingRange = 'today' | '1h' | '6h' | '12h' | '24h';
 export const RANGES: TimingRange[] = ['today', '1h', '6h', '12h', '24h'];
 export const RANGE_HOURS: Record<TimingRange, number> = { today: 24, '1h': 1, '6h': 6, '12h': 12, '24h': 24 };
 /** Picker team columns as production shows them; 'default' keeps the API order (no column sorted). */
-export type TeamSortKey = 'default' | 'name' | 'assignment' | 'picking' | 'pickingPerItem' | 'packing' | 'prep' | 'pfr' | 'failRate' | 'successful' | 'receivingPerSku';
+export type TeamSortKey = 'default' | 'name' | 'assignment' | 'picking' | 'pickingPerItem' | 'packing' | 'prep' | 'pfr' | 'failRate' | 'successful' | 'receivingPerSku' | 'nsfr' | 'ordersPerHour' | 'realIdle' | 'breaks';
 export type SortDir = 'asc' | 'desc';
 /** legacy = the Store Management Cockpit as it ships in production (talabat); cape = DMarts Portal layout on the default Cape theme. */
 export type Version = 'legacy' | 'cape';

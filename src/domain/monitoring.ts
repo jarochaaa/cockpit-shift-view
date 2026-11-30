@@ -185,9 +185,12 @@ const GENERATED: StoreRow[] = OTHER.flatMap(([country, n, load]) => {
 export const STORES: StoreRow[] = [...UAE, ...GENERATED];
 
 /** Country targets (lower is better, except pickers which is a coverage ratio). */
-export const TARGET = { late: 6, assign: 4, instore: 20, awt: 8, pfr: 4, fail: 2, unassigned: 2, age: 1 };
+export const TARGET = { late: 6, assign: 4, instore: 20, awt: 8, pfr: 4, fail: 2, unassigned: 2, age: 1, nsfr: 95 };
 /** Market-specific alert thresholds quoted in the rationale. */
 export const ALERT = { assignMin: 5, awtMin: 10 };
+/** Critical alerts used to prioritise stores: Late orders above target, Assignment time above 6 min, Rider waiting (AWT) above 10 min. */
+export const CRITICAL = { assign: 6, awt: 10 };
+export const criticalCount = (s: StoreRow) => Number(s.late > TARGET.late) + Number(s.assign > CRITICAL.assign) + Number(s.awt > CRITICAL.awt);
 
 export const prep = (s: StoreRow) => s.assign + s.pick + s.pack;
 export const instore = (s: StoreRow) => prep(s) + s.awt;
@@ -318,5 +321,5 @@ export const ALERTS: AlertItem[] = [
  */
 export const FEASIBILITY: Record<string, number | null> = {
   scope: null, live: 90, kpis: 80, late: 90, assign: 90, unassigned: 90, prep: 85, pickers: 50, instore: 75, awt: null, pfr: 85, fail: 85,
-  age: null, secondary: null, ranking: 75, deviation: null, owner: null, action: null, drill: 90, alerts: null, promo: null,
+  age: null, secondary: null, inprogress: 85, confirmed: 85, units: 70, successful: 80, pending: 70, perpicker: 75, issues: 55, updated: 90, targets: 60, nsfr: 50, dispatch: 70, picking: 85, packing: 85, packaging: 60, basket: 80, basketunits: 70, refunds: 75, ordersChart: 75, pickersChart: 55, ranking: 75, deviation: null, owner: null, action: null, drill: 90, alerts: null, promo: null,
 };
