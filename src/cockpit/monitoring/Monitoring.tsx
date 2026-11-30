@@ -652,7 +652,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
         {!mvp && <NewsBanner items={ctxItems} info={(k) => <Info k={k} />} onEdit={() => setCtxEdit(true)} />}
         {ctxEdit && !mvp && <ContextDrawer items={ctxItems} onChange={saveCtxItems} onClose={() => (setCtxEdit(false), window.setTimeout(() => document.querySelector<HTMLElement>('.msm-news__edit, .msm-ctxedit .msm-edit')?.focus(), 0))} />}
 
-        <div className="msm-layout">
+        <div className={`msm-layout${mvp ? " msm-layout--solo" : ""}`}>
           <div className="msm-main">
             <section className="msm-card msm-card--hd msm-strip">
               <CardHead title={<>{t('msm.liveNow')} <span className="msm-liveDot"><Indicator status="success" size="small" /></span> <Info k="kpis" /></>} meta={t('msm.meta.live')} metaTip={t('msm.liveNote', { every: t('msm.liveEvery') })}>
@@ -933,7 +933,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
             </section>
           </div>
 
-          <AttentionPanel
+          {!mvp && <AttentionPanel
             title={t('msm.attention')}
             titleAddon={<Info k="alerts" />}
             note={<>{t('msm.af.note')} {upd5}</>}
@@ -953,7 +953,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
             )}
             concepts={CONCEPT_ALERTS.map((c) => { const x = t(`msm.af.cx.${c}`, { returnObjects: true }) as string[]; return { key: c, title: x[0], fact: x[1] }; })}
             context={{ onEdit: () => setCtxEdit(true), on: (ty) => contextOn(ctxOn, ty), onChange: (ty, v) => { const n = { ...ctxOn, [ty]: v }; saveContext(n); setCtxOn(n); } }}
-          />
+          />}
         </div>
 
         {histOpen && !mvp && <HistoryDrawer onClose={() => setHistOpen(false)} scoped={scoped} C={C} info={(k) => <Info k={k} />} />}
