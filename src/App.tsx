@@ -3,6 +3,7 @@ import { ForceMobile } from './cockpit/v2/useMobile';
 import { BlueprintContext, ChartsContext, DarkContext, TierContext } from './cockpit/tier';
 import type { Tier } from './cockpit/tier';
 import { IATable } from './board/IATable';
+import { ChangeLog } from './board/ChangeLog';
 import { CLUSTERS } from './board/iaData';
 import { useEffect, useReducer, useState } from 'react';
 import { Hints } from './board/Hints';
@@ -48,6 +49,7 @@ export default function App() {
   // Expanded: only the product fills the window; a floating button brings the prototype UI back.
   const [expanded, setExpanded] = useState(true);
   const [iaOpen, setIaOpen] = useState(false);
+  const [clOpen, setClOpen] = useState(false);
   const [cxOpen, setCxOpen] = useState(false);
   useEffect(() => {
     if (!expanded) return;
@@ -134,6 +136,10 @@ export default function App() {
                   <CapeIcon name="group" size={20} />
                   Information Architecture
                 </button>
+                <button type="button" className="version-switch" aria-haspopup="dialog" onClick={() => setClOpen(true)}>
+                  <CapeIcon name="history" size={20} />
+                  Design Change Log
+                </button>
                 <button type="button" className="version-switch" aria-haspopup="dialog" onClick={() => setCxOpen(true)}>
                   <CapeIcon name="bolt" size={20} />
                   End-Vision concepts
@@ -195,6 +201,7 @@ export default function App() {
           </div>
         </section>
       </div>
+      {clOpen && <ChangeLog onClose={() => setClOpen(false)} />}
       {iaOpen && <IATable mvp={tier === 'mvp'} onClose={() => setIaOpen(false)} />}
       {cxOpen && <ConceptsDrawer onClose={() => setCxOpen(false)} dark={dark} dir={s.lang === 'ar' ? 'rtl' : 'ltr'} />}
     </div>

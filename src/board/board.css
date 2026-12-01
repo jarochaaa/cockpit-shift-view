@@ -550,3 +550,19 @@ body {
 .expand-fab:hover::after, .expand-fab:hover::before, .expand-fab:focus-visible::after, .expand-fab:focus-visible::before { opacity: 1; }
 .ia-tabs { padding: 0 20px 12px; }
 .ia-sub { margin: 20px 20px 8px; font: 700 14px/1.3 var(--board-font); color: var(--board-text); }
+
+/* Design Change Log modal */
+.cl-panel { width: min(920px, 100%); height: min(100%, 860px); }
+.cl-scroll { padding: 4px 20px 24px; }
+.cl-ver { padding: 16px 0 8px; border-bottom: 1px solid var(--board-border); }
+.cl-ver:last-child { border-bottom: 0; }
+.cl-ver h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font: 700 16px/1.3 var(--board-font); }
+.cl-latest { padding: 2px 8px; border-radius: 999px; background: var(--board-cyan); color: #0e0e0f; font: 700 11px/1.4 var(--board-font); }
+.cl-intro { margin: 0 0 4px; font: 400 12px/1.5 var(--board-font); color: var(--board-muted); }
+.cl-ver h4 { margin: 16px 0 6px; font: 700 13px/1.4 var(--board-font); }
+.cl-ver ul { margin: 0; padding: 0; list-style: none; }
+.cl-ver li { display: flex; align-items: baseline; gap: 10px; padding: 5px 0; border-top: 1px solid #2c2c2c; font: 400 13px/1.5 var(--board-font); }
+.cl-ver li:first-child { border-top: 0; }
+.cl-tag { flex: none; min-width: 74px; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--board-border); font: 600 11px/1.6 var(--board-font); text-align: center; color: var(--board-muted); }
+.cl-tag--visual { color: var(--board-cyan); border-color: var(--board-cyan); }
+.cl-ver code { padding: 1px 5px; border-radius: 4px; background: #111; font: 400 12px ui-monospace, monospace; }
