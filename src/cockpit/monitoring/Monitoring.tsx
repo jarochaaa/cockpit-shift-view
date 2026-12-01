@@ -768,7 +768,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
                             </span>
                           </td>
                           {cols.map((k, ci) => {
-                            const wide = ci === cols.length - 1 && cols.length % 2 === 1 ? ' msm-cell--wide' : '';
+                            const wide = `${ci === cols.length - 1 && cols.length % 2 === 1 ? ' msm-cell--wide' : ''}${ci === cols.length - 1 && cols.length % 3 === 1 ? ' msm-cell--wide3' : ''}`;
                             const sm = winOn && winCols.includes(k) ? SM.get(s.id) : undefined;
                             if (sm) {
                               const o = Math.max(1, sm.orders);
