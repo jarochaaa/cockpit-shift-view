@@ -82,3 +82,56 @@ export const CLUSTERS = ['Cluster 1 · Multi-store Monitors', 'Cluster 2 · Deci
 
 /** Every role named in the interviews and the Information Architecture. */
 export const ROLES = ['Area Manager', 'Country Ops Lead', 'Regional Manager', 'Country Manager', 'Regional Performance', 'Ops Excellence', 'Workforce Ops', 'Country leadership', 'Store Manager', 'Shift Lead'];
+
+/**
+ * MVP data points, in PM order (sheet "Definitions comparison", rows above the UTR line).
+ * Level, comparison periods and filters are the same for every point unless the row says otherwise.
+ */
+export type MvpIaRow = { group: 'Live tiles' | 'Graph' | 'Key metrics'; metric: string; type: string; level: string; compare: string; filters: string; def: string; note?: string };
+
+const LEVEL = 'Region / country / area, and store-level';
+const CMP = 'Today vs yesterday · This week vs last week';
+const WIN = 'Hour · 6 hours · Today (default) · 24 hours · This week';
+
+export const MVP_IA: MvpIaRow[] = [
+  { group: 'Live tiles', metric: 'Late orders', type: 'Live: tile', level: LEVEL, compare: CMP, filters: 'None (live)', def: 'Orders placed more than 5 minutes ago and not yet handed over. For PedidosYa: orders past their picker estimated pickup time.' },
+  { group: 'Live tiles', metric: 'Unassigned orders', type: 'Live: tile', level: LEVEL, compare: CMP, filters: 'None (live)', def: 'Orders waiting for a picker.' },
+  { group: 'Live tiles', metric: 'In-progress orders', type: 'Live: tile', level: LEVEL, compare: CMP, filters: 'None (live)', def: 'Orders being worked now, with orders on hold shown separately.' },
+  { group: 'Live tiles', metric: 'Idle / Active pickers', type: 'Live (ratio): tile', level: LEVEL, compare: CMP, filters: 'None (live)', def: 'Pickers doing an activity against idle pickers (idle / active).', note: 'Source and idle definition to confirm.' },
+  { group: 'Graph', metric: 'Successful orders (default)', type: 'Aggregate: graph', level: LEVEL, compare: CMP, filters: WIN, def: 'Orders completed, shown by hour for today.', note: 'Secondary data: a dropdown swaps the metric shown in the graph.' },
+  { group: 'Graph', metric: 'Prep time (graph option)', type: 'Aggregate: graph', level: LEVEL, compare: CMP, filters: WIN, def: 'Assignment, picking and packing time, by hour.' },
+  { group: 'Graph', metric: 'Dispatch time (graph option)', type: 'Aggregate: graph', level: LEVEL, compare: CMP, filters: WIN, def: 'Time from order ready until rider pickup, by hour.' },
+  { group: 'Graph', metric: 'Putaway offline time (graph option)', type: 'Aggregate: graph', level: LEVEL, compare: CMP, filters: WIN, def: 'Time pickers spend on putaway while offline from orders, by hour.', note: 'Confirmed by the PM as an allowed secondary data point (priority Medium).' },
+  { group: 'Graph', metric: 'UTR (graph option)', type: 'Aggregate: graph', level: LEVEL, compare: CMP, filters: WIN, def: 'Active time / idle time, by hour.' },
+  { group: 'Graph', metric: 'PFR (graph option)', type: 'Aggregate: graph', level: LEVEL, compare: CMP, filters: WIN, def: 'Orders delivered with missing items, by hour.' },
+  { group: 'Key metrics', metric: 'Successful orders and units', type: 'Aggregate: tile', level: LEVEL, compare: CMP, filters: WIN, def: 'Completed orders and units, with the orders per active picker as a secondary figure.' },
+  { group: 'Key metrics', metric: 'Prep time', type: 'Aggregate: tile', level: LEVEL, compare: CMP, filters: WIN, def: 'Assignment, picking and packing time. The stage breakdown shows on hover.' },
+  { group: 'Key metrics', metric: 'Assignment time', type: 'Aggregate: tile', level: LEVEL, compare: CMP, filters: WIN, def: 'Time from order arrival until a picker starts it.' },
+  { group: 'Key metrics', metric: 'Average basket size', type: 'Aggregate: tile', level: LEVEL, compare: CMP, filters: WIN, def: 'Items per order.', note: 'Medium priority. Not in the store-level Cockpit today.' },
+  { group: 'Key metrics', metric: 'Seamless order rate', type: 'Aggregate: tile', level: LEVEL, compare: CMP, filters: WIN, def: 'Orders that are partially fulfilled, refunded or compensated (nSFR basis) or late by more than 5 minutes, each order counted once. Country = sum of store counts.', note: 'New metric. Shown as the share of orders with an issue; confirm whether to show the seamless share instead.' },
+  { group: 'Key metrics', metric: 'Partial fulfilment rate (PFR)', type: 'Aggregate: tile', level: LEVEL, compare: CMP, filters: WIN, def: 'Orders delivered with missing items.' },
+  { group: 'Key metrics', metric: 'Order issues', type: 'Aggregate: tile', level: LEVEL, compare: CMP, filters: WIN, def: 'Orders with a live issue. Hover shows the top refunded SKU in the period.', note: 'Top refunded SKU is mock data in the prototype.' },
+  { group: 'Key metrics', metric: 'Fail rate', type: 'Aggregate: tile', level: LEVEL, compare: CMP, filters: WIN, def: 'Share of orders failed or cancelled.' },
+  { group: 'Key metrics', metric: 'UTR', type: 'Aggregate: tile', level: LEVEL, compare: CMP, filters: WIN, def: 'Staff utilisation: active time / idle time. Active time is time doing an in-store activity (cycle count, picking, putaway).', note: 'Not in the store-level Cockpit today.' },
+];
+
+export type MvpCut = { item: string; reason: 'Not feasible' | 'Collapsed into components above' | 'Different tab'; why: string };
+
+export const MVP_CUT: MvpCut[] = [
+  { item: 'Orders vs forecast', reason: 'Not feasible', why: 'There is no central forecasting.' },
+  { item: 'Deviation age (consecutive days off target)', reason: 'Not feasible', why: 'There are no targets per entity.' },
+  { item: 'Order ID search', reason: 'Different tab', why: 'Lives in the store-level Cockpit; not part of the Overview.' },
+  { item: 'Store offline time and status', reason: 'Different tab', why: 'Closure duration and status belong to the store-level view.' },
+  { item: 'nSFR', reason: 'Collapsed into components above', why: 'Replaced by the Seamless order rate, which includes the nSFR basis.' },
+  { item: 'Average basket value, GMV and AOV', reason: 'Collapsed into components above', why: 'Basket size (items per order) is the MVP figure.' },
+  { item: 'Refunds', reason: 'Collapsed into components above', why: 'Covered by Order issues (top refunded SKU) and the Seamless order rate.' },
+  { item: 'Dispatch, picking, packing, packaging and total delivery time tiles', reason: 'Collapsed into components above', why: 'Prep time breakdown on hover; dispatch time is a graph option.' },
+  { item: 'AWT, in-store time (weighted)', reason: 'Collapsed into components above', why: 'Covered by Prep time and its breakdown.' },
+  { item: 'Active vs planned pickers, required pickers, orders per picker', reason: 'Collapsed into components above', why: 'Idle / Active pickers and UTR cover staffing; orders per picker sits under Successful orders.' },
+  { item: 'Pending approval (partial fulfilment)', reason: 'Collapsed into components above', why: 'Covered by PFR.' },
+  { item: 'Busy hours and same-day-last-week baseline', reason: 'Not feasible', why: 'Comparisons are only today vs yesterday and this week vs last week.' },
+  { item: 'Targets, per-user metric toggles, layout editor', reason: 'Not feasible', why: 'No configuration in the MVP.' },
+  { item: 'History and 30 to 60 day trends', reason: 'Different tab', why: 'Not part of the Overview.' },
+  { item: 'Alerts, alert resolution rule, automated alerts and notifications', reason: 'Different tab', why: 'Not part of the Overview.' },
+  { item: 'Stores list (sorting, multi-filter, clusters)', reason: 'Different tab', why: 'The Overview shows country and area totals, not a ranking of stores.' },
+];

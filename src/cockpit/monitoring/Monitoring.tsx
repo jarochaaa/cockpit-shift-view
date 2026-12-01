@@ -38,6 +38,9 @@ import { DEFAULT_SORT, isDefaultSort, lowerIsWorse, sortStores } from './storeSo
 import type { SortState } from './storeSort';
 import type { FilterChip } from './FilterChips';
 import { Blueprint } from './Blueprint';
+import { MvpOverview } from './MvpOverview';
+import { MVP_WINDOWS, storeSeamless } from '../../domain/mvp';
+import type { MvpWin } from '../../domain/mvp';
 import { Bullet, Sparkline } from './Charts';
 import type { Trend } from './Charts';
 import { NewsBanner } from './NewsBanner';
@@ -69,6 +72,7 @@ export function Info({ k, extra }: { k: string; extra?: ReactNode }) {
   const { t, i18n } = useTranslation();
   const on = useContext(RationalesOn);
   const updated = useUpdated();
+  const mvp = useMvp();
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<CSSProperties>({});
   const btn = useRef<HTMLButtonElement>(null);
@@ -93,7 +97,8 @@ export function Info({ k, extra }: { k: string; extra?: ReactNode }) {
   const rr = t(`msm.r.${rk}`, { returnObjects: true, defaultValue: '' }) as unknown;
   const rat: string[] | null = row ? [`Critical when: ${row.critical}`, `Target cluster: ${row.persona}. Evidence: ${row.evidence}.`, `Expected action: ${row.action}`] : Array.isArray(rr) ? (rr as string[]) : null;
   const src = row ? row.source : t(`msm.rs.${rk}`, { defaultValue: '' });
-  const F = ['def', 'formula', 'target', 'config', 'source'] as const;
+  // MVP popovers stay short: definition, how it is counted and last updated (no target, configuration or source rows).
+  const F = (mvp ? ['def', 'formula'] : ['def', 'formula', 'target', 'config', 'source']) as readonly ('def' | 'formula' | 'target' | 'config' | 'source')[];
   return (
     <span className="msm-info" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
       <IconButton ref={btn} className="msm-info__btn" aria-label={t('msm.info.label')} aria-expanded={open} onClick={() => setOpen(!open)} onBlur={() => setOpen(false)}>
@@ -124,8 +129,12 @@ export function Info({ k, extra }: { k: string; extra?: ReactNode }) {
                 <span>{rat[1]}</span>
                 <b>{t('msm.info.how')}</b>
                 <span>{rat[2]}</span>
-                <b>{t('msm.info.src')}</b>
-                <span>{src}</span>
+                {!mvp && (
+                  <>
+                    <b>{t('msm.info.src')}</b>
+                    <span>{src}</span>
+                  </>
+                )}
                 <b>{t('msm.info.feas')}</b>
                 <span className={`msm-info__feas${feas == null ? ' msm-info__feas--unknown' : ''}`}>
                   {feas == null ? t('msm.info.unknown') : `${feas}%`}
@@ -148,6 +157,8 @@ const STATUSES: Status[] = ['all', 'critical', 'risk', 'ok'];
 const STATUS_TONE: Record<Exclude<Status, 'all'>, 'error' | 'warning' | 'info' | 'success'> = { critical: 'error', risk: 'warning', ok: 'success' };
 const STATUS_ICON: Record<Status, 'dashboard' | 'flag' | 'trending' | 'checkCircle'> = { all: 'dashboard', critical: 'flag', risk: 'trending', ok: 'checkCircle' };
 const EXTRA_BASE = ['nsfr', 'basket', 'refunds', 'forecast'];
+/** Stores table columns of the MVP, matching its tiles. */
+const MVP_COLS = ['late', 'unassigned', 'inprogress', 'prep', 'assign', 'fail', 'pfr', 'seamless', 'utr', 'successful'];
 const MIN_COLS: string[] = ['assign', 'prep', 'awt', 'instore'];
 const statusOf = (s: StoreRow): Exclude<Status, 'all'> => {
   const a = nextAction(s);
@@ -228,6 +239,8 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
     setCtxItems(v);
   };
   const [win, setWin] = useState<Win>('1h');
+  // MVP time filter (Hour, 6 hours, Today, 24 hours, This week); the End Vision keeps its own windows above.
+  const [mvpWin, setMvpWin] = useState<MvpWin>('today');
   // History range of Country performance: when set it replaces the time window (they are two groups of one choice).
   const [hist, setHist] = useState<HistRange | null>(null);
   const [histOpen, setHistOpen] = useState(false);
@@ -256,8 +269,8 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
   const [chartMode, setChartMode] = useState<'orders' | 'units'>('orders');
   const layout = useLayoutPrefs();
   const perfKeys = layout.get('perf').filter((k) => k !== 'forecast' || country === 'ae');
-  const cols = layout.get('table');
-  const sortKeys = ['critical', 'name', ...cols, 'vsyday'];
+  const cols = mvp ? MVP_COLS : layout.get('table');
+  const sortKeys = mvp ? ['critical', 'name', ...cols] : ['critical', 'name', ...cols, 'vsyday'];
   // Store groups: the mock groups follow the city / area of each store. Empty selection = all groups.
   const clusterIds = [...new Set(scoped.map((s) => s.zone))];
   const inClusters = scoped.filter((s) => !clusters.length || clusters.includes(s.zone));
@@ -310,7 +323,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
     };
   });
 
-  const labelOf = (k: string) => (EXTRA_BASE.includes(k) ? t(`msm.sec.${k}`) : t(`msm.k.${k}`, { defaultValue: METRIC[k]?.label ?? k }));
+  const labelOf = (k: string) => (k === 'seamless' ? t('msm.mvp.seamless') : EXTRA_BASE.includes(k) ? t(`msm.sec.${k}`) : t(`msm.k.${k}`, { defaultValue: METRIC[k]?.label ?? k }));
   const fmtM = (x: Metric, v: number) => (x.unit === 'pct' ? `${v.toFixed(v < 3 ? 2 : 1)}%` : x.unit === 'min' ? min(v) : x.unit === 'sec' ? `${v.toFixed(1)}s` : x.unit === 'count' ? String(Math.round(v)) : v.toFixed(v < 10 ? 1 : 0));
   let sparkNow = false;
   let histNow: { delta: number; good: 'low' | 'high' } | null = null;
@@ -586,6 +599,221 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
     return () => ro.disconnect();
   }, [mobile]);
 
+  const storesCard = (
+            <section className="msm-card msm-card--hd">
+              <CardHead
+                headRef={headRef}
+                title={<>{t('msm.ranking')} <Info k="ranking" /></>}
+                meta={t('msm.storesN', { n: rows.length })}
+                mid={
+                  !mobile && (
+                    <label className="msm-searchbox msm-hd__search">
+                      <CapeIcon name="search" size={16} />
+                      <input type="search" className="msm-search" value={q} onChange={(e) => (hold(), setQ(e.target.value))} placeholder={t('msm.searchStores')} aria-label={t('msm.searchStores')} />
+                    </label>
+                  )
+                }
+              >
+                {!mobile && filterBar}
+                {!mobile && (
+                  <span className="msm-viewtoggle" role="group" aria-label={t('msm.ranking')}>
+                    <IconButton className="msm-edit" data-tip={t('msm.viewList')} aria-label={t('msm.viewList')} aria-pressed={view === 'list'} onClick={() => (hold(), setView('list'))}>
+                      <CapeIcon name="list" size={20} />
+                    </IconButton>
+                    <IconButton className="msm-edit" data-tip={t('msm.viewCards')} aria-label={t('msm.viewCards')} aria-pressed={view === 'cards'} onClick={() => (hold(), setView('cards'))}>
+                      <CapeIcon name="layoutBlock" size={20} />
+                    </IconButton>
+                  </span>
+                )}
+                {edit('table', t('msm.ranking'))}
+              </CardHead>
+              {mobile && (
+              <div className="msm-status" ref={statusRef}>
+                {mobile && !searchOpen && !mvp && <FilterChips chips={statusChips} value="" values={statuses} onChange={toggleStatus} label={t('msm.filters.status')} />}
+                {mobile && !searchOpen ? (
+                  <IconButton className="msm-search-btn" aria-label={t('msm.searchStores')} title={t('msm.searchStores')} onClick={() => setSearchOpen(true)}>
+                    <CapeIcon name="search" size={20} />
+                  </IconButton>
+                ) : (
+                  <label className="msm-searchbox">
+                    <CapeIcon name="search" size={16} />
+                    <input type="search" className="msm-search" autoFocus={mobile} value={q} onChange={(e) => (hold(), setQ(e.target.value))} placeholder={t('msm.searchStores')} aria-label={t('msm.searchStores')} />
+                    {mobile && (
+                      <IconButton className="msm-search-close" aria-label={t('msm.drawer.close')} onClick={() => (setQ(''), setSearchOpen(false))}>
+                        <CapeIcon name="close" size={16} />
+                      </IconButton>
+                    )}
+                  </label>
+                )}
+              </div>
+              )}
+              {mobile && <div className="msm-toolbar--m">{filterBar}</div>}
+              <div className="msm-table-wrap pd-table-scroll" data-view={view} ref={wrapRef} style={holdH ? { minHeight: holdH } : undefined}>
+                <table className="msm-table">
+                  <thead>
+                    <tr>
+                      <th aria-sort={ariaSort('name')}>
+                        <span className="msm-th">
+                          {sortBtn('name', mvp ? t('msm.col.store') : `${t('msm.col.store')} · ${t('msm.col.deviation')}`)} {!mvp && <Info k="deviation" />} {!mvp && <Info k="age" />}
+                        </span>
+                      </th>
+                      {cols.map((k) => (
+                        <th key={k} aria-sort={ariaSort(k)}>
+                          <span className="msm-th">
+                            {sortBtn(k, `${labelOf(k)}${MIN_COLS.includes(k) || METRIC[k]?.unit === 'min' ? ` (${unit})` : ''}`)} <Info k={k} />
+                          </span>
+                        </th>
+                      ))}
+                      {!mvp && <th aria-sort={ariaSort('vsyday')}>
+                        <span className="msm-th">
+                          {sortBtn('vsyday', t('msm.col.vsyday'))} <Info k="vsyday" />
+                        </span>
+                      </th>}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rows.map((s) => {
+                      const d = deviation(s);
+                      const L = storeLive(s);
+                      return (
+                        <tr
+                          key={s.id}
+                          className={`msm-row msm-row--${STATUS_TONE[statusOf(s)]}`}
+                          tabIndex={0}
+                          onClick={() => openStore(s.id)}
+                          onKeyDown={(e) => e.key === 'Enter' && openStore(s.id)}
+                        >
+                          <td>
+                            <span className="msm-store">
+                              <span className="msm-store__name">
+                                <span className={`msm-dot-status msm-dot-status--${STATUS_TONE[statusOf(s)]}`} title={t(`msm.status.${statusOf(s)}`)} />
+                                <b>{s.name}</b>
+                                {s.age > 0 && !mvp && (
+                                  <Tag size="small" status={cell(s, 'age') === 'high' ? 'error' : cell(s, 'age') === 'mild' ? 'warning' : 'neutral'} title={t('msm.daysLong', { n: s.age })}>
+                                    {value(s, 'age')}
+                                  </Tag>
+                                )}
+                              </span>
+                              <span>
+                                {t(`msm.zone.${s.zone}`)}
+                              </span>
+                              {!mvp && (
+                              <span className={`msm-dev msm-dev--${d.tone}`} title={t('msm.vsCountry', { v: signed(d.country) })}>
+                                {t('msm.vsUsualSig', { v: signed(d.usual), signal: t(`msm.sig.${d.signal}`) })}
+                              </span>
+                              )}
+                            </span>
+                          </td>
+                          {cols.map((k, ci) => {
+                            const wide = ci === cols.length - 1 && cols.length % 2 === 1 ? ' msm-cell--wide' : '';
+                            if (METRIC[k]) {
+                              const x = METRIC[k];
+                              const v = storeValue(x, s);
+                              return (
+                                <td key={k} data-label={labelOf(k)} className={`msm-cell msm-cell--${metricBand(x, v)}${wide}`}>
+                                  {k === 'nsfr' ? (
+                                    <span className="msm-two">
+                                      {fmtM(x, v)}
+                                      <small className="msm-sub">{cnt(countOf(100 - v, s.orders), s.orders)}</small>
+                                    </span>
+                                  ) : x.unit === 'min' ? (
+                                    v.toFixed(1)
+                                  ) : (
+                                    fmtM(x, v)
+                                  )}
+                                </td>
+                              );
+                            }
+                            if (k === 'inprogress' || k === 'pending' || k === 'issues' || k === 'perpicker' || k === 'successful') {
+                              const hot = k === 'perpicker' && fatigued(s) && !mvp;
+                              return (
+                                <td key={k} data-label={labelOf(k)} className={`msm-cell${hot ? ' msm-cell--mild' : ''}${wide}`} title={k === 'successful' ? (['dod', 'wow', 'mom'] as const).map((c) => `${t(`msm.succ.full.${c}`)}: ${cmpFmt(L[c])}`).join('\n') : undefined}>
+                                  <span className="msm-two">
+                                    {k === 'inprogress' && (
+                                      <>
+                                        {L.inProgress}
+                                        <small className="msm-sub">{t('msm.net.onHold', { n: L.onHold })}</small>
+                                      </>
+                                    )}
+                                    {k === 'pending' && (
+                                      <>
+                                        {L.pending}
+                                        <small className="msm-sub">{t('msm.pendingOf', { n: L.pfrCount })}</small>
+                                      </>
+                                    )}
+                                    {k === 'issues' && (
+                                      <>
+                                        {L.issues.open}
+                                        <small className="msm-sub">{t('msm.issues.actioned', { m: L.issues.actioned })}</small>
+                                      </>
+                                    )}
+                                    {k === 'perpicker' && (
+                                      <>
+                                        {L.perPicker.toFixed(1)}
+                                        {hot && <small>{t('msm.fatigueShort')}</small>}
+                                      </>
+                                    )}
+                                    {k === 'successful' && L.successful.toLocaleString('en-US')}
+                                  </span>
+                                </td>
+                              );
+                            }
+                            if (k === 'seamless') {
+                              const g = storeSeamless(s);
+                              return (
+                                <td key={k} data-label={labelOf(k)} className={`msm-cell${wide}`}>
+                                  <span className="msm-two">
+                                    {pct(g.rate)}
+                                    <small className="msm-sub">{cnt(g.n, g.of)}</small>
+                                  </span>
+                                </td>
+                              );
+                            }
+                            const c = cell(s, k as SignalKey);
+                            return (
+                              <td key={k} data-label={labelOf(k)} className={`msm-cell msm-cell--${k === 'pickers' && cell(s, 'unassigned') === 'high' ? 'high' : c}${wide}`}>
+                                {k === 'age' ? (
+                                  <Tag size="small" status={c === 'high' ? 'error' : c === 'mild' ? 'warning' : 'neutral'} title={t('msm.daysLong', { n: s.age })}>
+                                    {value(s, k)}
+                                  </Tag>
+                                ) : MIN_COLS.includes(k) ? (
+                                  (k === 'assign' ? s.assign : k === 'prep' ? prep(s) : k === 'instore' ? instore(s) : s.awt).toFixed(1)
+                                ) : k === 'pickers' ? (
+                                  <span className="msm-two">
+                                    {value(s, k)}
+                                    <small className={`msm-cell--${cell(s, 'unassigned')}`}>
+                                      {t('msm.waiting', { n: s.unassigned })}
+                                    </small>
+                                  </span>
+                                ) : k === 'late' || k === 'pfr' ? (
+                                  <span className="msm-two">
+                                    {value(s, k)}
+                                    <small className="msm-sub">{cnt(k === 'late' ? countOf(s.late, s.orders) : L.pfrCount, s.orders)}</small>
+                                  </span>
+                                ) : (
+                                  value(s, k as SignalKey)
+                                )}
+                                {charts && !mvp && (k === 'late' || k === 'assign' || k === 'awt') && <Bullet value={k === 'late' ? s.late : k === 'assign' ? s.assign : s.awt} target={TARGET[k]} />}
+                              </td>
+                            );
+                          })}
+                          {!mvp && <td className="msm-cell-vs">{vsView(s)}</td>}
+                        </tr>
+                      );
+                    })}
+                    {rows.length === 0 && (
+                      <tr>
+                        <td colSpan={cols.length + (mvp ? 1 : 2)} className="msm-empty">
+                          {t('msm.noStores')}
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+  );
+
   if (blueprint) return <Blueprint />;
 
   return (
@@ -596,11 +824,15 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
           <div className="v2-page-header__actions">
             <span className="msm-fresh">{t('msm.updatedAt', { t: upd })}</span>
             <StoresLive stores={scoped} short={mobile} />
-            <DateControl base={base} setBase={setBase} />
+            {mvp ? (
+              <Select className="v2-range msm-timesel" wrapperClassName="v2-range-wrap msm-timesel__wrap" aria-label={t('msm.mvp.time')} value={mvpWin} onChange={(v) => setMvpWin(v as MvpWin)} options={MVP_WINDOWS.map((w) => ({ value: w, label: mobile ? t(`msm.mvp.timeOpt.${w}`) : `${t('msm.mvp.time')}: ${t(`msm.mvp.timeOpt.${w}`)}` }))} />
+            ) : (
+              <DateControl base={base} setBase={setBase} />
+            )}
             <Button variant="secondary" status="inverse" size="medium" className="v2-pill v2-help" aria-label={t('v2.help')} startIcon={<img src={helpCircle} alt="" />}>
               {t('v2.help')}
             </Button>
-            <Button variant="secondary" status="inverse" size="medium" className={`v2-pill v2-pill--icon${targetsOpen ? ' is-on' : ''}`} aria-label={t('msm.targets.button')} title={t('msm.targets.button')} aria-haspopup="dialog" onClick={() => setTargetsOpen(true)} startIcon={<CapeIcon name="target" size={24} />} />
+            {!mvp && <Button variant="secondary" status="inverse" size="medium" className={`v2-pill v2-pill--icon${targetsOpen ? ' is-on' : ''}`} aria-label={t('msm.targets.button')} title={t('msm.targets.button')} aria-haspopup="dialog" onClick={() => setTargetsOpen(true)} startIcon={<CapeIcon name="target" size={24} />} />}
             {!mvp && <Button variant="secondary" status="inverse" size="medium" className={`v2-pill v2-pill--icon${filtersOpen ? ' is-on' : ''}`} aria-label={t('msm.filters.title')} aria-pressed={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)} startIcon={<CapeIcon name="filter" size={24} />} />}
             {!mobile && <Button variant="secondary" status="inverse" size="medium" className="v2-pill v2-pill--icon" aria-label={t('v2.notifications')} startIcon={<img src={notifications} alt="" />} />}
             <Avatar size="large" initials="A" className="v2-avatar" />
@@ -649,6 +881,14 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
         </div>
         )}
 
+        {mvp ? (
+          <div className="msm-layout msm-layout--solo">
+            <MvpOverview scoped={scoped} day={day} win={mvpWin} mobile={mobile} info={(k) => <Info k={k} />}>
+              {storesCard}
+            </MvpOverview>
+          </div>
+        ) : (
+        <>
         {!mvp && <NewsBanner items={ctxItems} info={(k) => <Info k={k} />} onEdit={() => setCtxEdit(true)} />}
         {ctxEdit && !mvp && <ContextDrawer items={ctxItems} onChange={saveCtxItems} onClose={() => (setCtxEdit(false), window.setTimeout(() => document.querySelector<HTMLElement>('.msm-news__edit, .msm-ctxedit .msm-edit')?.focus(), 0))} />}
 
@@ -730,207 +970,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
               </section>
             </div>
 
-            <section className="msm-card msm-card--hd">
-              <CardHead
-                headRef={headRef}
-                title={<>{t('msm.ranking')} <Info k="ranking" /></>}
-                meta={t('msm.storesN', { n: rows.length })}
-                mid={
-                  !mobile && (
-                    <label className="msm-searchbox msm-hd__search">
-                      <CapeIcon name="search" size={16} />
-                      <input type="search" className="msm-search" value={q} onChange={(e) => (hold(), setQ(e.target.value))} placeholder={t('msm.searchStores')} aria-label={t('msm.searchStores')} />
-                    </label>
-                  )
-                }
-              >
-                {!mobile && filterBar}
-                {!mobile && (
-                  <span className="msm-viewtoggle" role="group" aria-label={t('msm.ranking')}>
-                    <IconButton className="msm-edit" data-tip={t('msm.viewList')} aria-label={t('msm.viewList')} aria-pressed={view === 'list'} onClick={() => (hold(), setView('list'))}>
-                      <CapeIcon name="list" size={20} />
-                    </IconButton>
-                    <IconButton className="msm-edit" data-tip={t('msm.viewCards')} aria-label={t('msm.viewCards')} aria-pressed={view === 'cards'} onClick={() => (hold(), setView('cards'))}>
-                      <CapeIcon name="layoutBlock" size={20} />
-                    </IconButton>
-                  </span>
-                )}
-                {edit('table', t('msm.ranking'))}
-              </CardHead>
-              {mobile && (
-              <div className="msm-status" ref={statusRef}>
-                {mobile && !searchOpen && !mvp && <FilterChips chips={statusChips} value="" values={statuses} onChange={toggleStatus} label={t('msm.filters.status')} />}
-                {mobile && !searchOpen ? (
-                  <IconButton className="msm-search-btn" aria-label={t('msm.searchStores')} title={t('msm.searchStores')} onClick={() => setSearchOpen(true)}>
-                    <CapeIcon name="search" size={20} />
-                  </IconButton>
-                ) : (
-                  <label className="msm-searchbox">
-                    <CapeIcon name="search" size={16} />
-                    <input type="search" className="msm-search" autoFocus={mobile} value={q} onChange={(e) => (hold(), setQ(e.target.value))} placeholder={t('msm.searchStores')} aria-label={t('msm.searchStores')} />
-                    {mobile && (
-                      <IconButton className="msm-search-close" aria-label={t('msm.drawer.close')} onClick={() => (setQ(''), setSearchOpen(false))}>
-                        <CapeIcon name="close" size={16} />
-                      </IconButton>
-                    )}
-                  </label>
-                )}
-              </div>
-              )}
-              {mobile && <div className="msm-toolbar--m">{filterBar}</div>}
-              <div className="msm-table-wrap pd-table-scroll" data-view={view} ref={wrapRef} style={holdH ? { minHeight: holdH } : undefined}>
-                <table className="msm-table">
-                  <thead>
-                    <tr>
-                      <th aria-sort={ariaSort('name')}>
-                        <span className="msm-th">
-                          {sortBtn('name', `${t('msm.col.store')} · ${t('msm.col.deviation')}`)} <Info k="deviation" /> <Info k="age" />
-                        </span>
-                      </th>
-                      {cols.map((k) => (
-                        <th key={k} aria-sort={ariaSort(k)}>
-                          <span className="msm-th">
-                            {sortBtn(k, `${labelOf(k)}${MIN_COLS.includes(k) || METRIC[k]?.unit === 'min' ? ` (${unit})` : ''}`)} <Info k={k} />
-                          </span>
-                        </th>
-                      ))}
-                      <th aria-sort={ariaSort('vsyday')}>
-                        <span className="msm-th">
-                          {sortBtn('vsyday', t('msm.col.vsyday'))} <Info k="vsyday" />
-                        </span>
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {rows.map((s) => {
-                      const d = deviation(s);
-                      const L = storeLive(s);
-                      return (
-                        <tr
-                          key={s.id}
-                          className={`msm-row msm-row--${STATUS_TONE[statusOf(s)]}`}
-                          tabIndex={0}
-                          onClick={() => openStore(s.id)}
-                          onKeyDown={(e) => e.key === 'Enter' && openStore(s.id)}
-                        >
-                          <td>
-                            <span className="msm-store">
-                              <span className="msm-store__name">
-                                <span className={`msm-dot-status msm-dot-status--${STATUS_TONE[statusOf(s)]}`} title={t(`msm.status.${statusOf(s)}`)} />
-                                <b>{s.name}</b>
-                                {s.age > 0 && (
-                                  <Tag size="small" status={cell(s, 'age') === 'high' ? 'error' : cell(s, 'age') === 'mild' ? 'warning' : 'neutral'} title={t('msm.daysLong', { n: s.age })}>
-                                    {value(s, 'age')}
-                                  </Tag>
-                                )}
-                              </span>
-                              <span>
-                                {t(`msm.zone.${s.zone}`)}
-                              </span>
-                              {!mvp && (
-                              <span className={`msm-dev msm-dev--${d.tone}`} title={t('msm.vsCountry', { v: signed(d.country) })}>
-                                {t('msm.vsUsualSig', { v: signed(d.usual), signal: t(`msm.sig.${d.signal}`) })}
-                              </span>
-                              )}
-                            </span>
-                          </td>
-                          {cols.map((k, ci) => {
-                            const wide = ci === cols.length - 1 && cols.length % 2 === 1 ? ' msm-cell--wide' : '';
-                            if (METRIC[k]) {
-                              const x = METRIC[k];
-                              const v = storeValue(x, s);
-                              return (
-                                <td key={k} data-label={labelOf(k)} className={`msm-cell msm-cell--${metricBand(x, v)}${wide}`}>
-                                  {k === 'nsfr' ? (
-                                    <span className="msm-two">
-                                      {fmtM(x, v)}
-                                      <small className="msm-sub">{cnt(countOf(100 - v, s.orders), s.orders)}</small>
-                                    </span>
-                                  ) : x.unit === 'min' ? (
-                                    v.toFixed(1)
-                                  ) : (
-                                    fmtM(x, v)
-                                  )}
-                                </td>
-                              );
-                            }
-                            if (k === 'inprogress' || k === 'pending' || k === 'issues' || k === 'perpicker' || k === 'successful') {
-                              const hot = k === 'perpicker' && fatigued(s) && !mvp;
-                              return (
-                                <td key={k} data-label={labelOf(k)} className={`msm-cell${hot ? ' msm-cell--mild' : ''}${wide}`} title={k === 'successful' ? (['dod', 'wow', 'mom'] as const).map((c) => `${t(`msm.succ.full.${c}`)}: ${cmpFmt(L[c])}`).join('\n') : undefined}>
-                                  <span className="msm-two">
-                                    {k === 'inprogress' && (
-                                      <>
-                                        {L.inProgress}
-                                        <small className="msm-sub">{t('msm.net.onHold', { n: L.onHold })}</small>
-                                      </>
-                                    )}
-                                    {k === 'pending' && (
-                                      <>
-                                        {L.pending}
-                                        <small className="msm-sub">{t('msm.pendingOf', { n: L.pfrCount })}</small>
-                                      </>
-                                    )}
-                                    {k === 'issues' && (
-                                      <>
-                                        {L.issues.open}
-                                        <small className="msm-sub">{t('msm.issues.actioned', { m: L.issues.actioned })}</small>
-                                      </>
-                                    )}
-                                    {k === 'perpicker' && (
-                                      <>
-                                        {L.perPicker.toFixed(1)}
-                                        {hot && <small>{t('msm.fatigueShort')}</small>}
-                                      </>
-                                    )}
-                                    {k === 'successful' && L.successful.toLocaleString('en-US')}
-                                  </span>
-                                </td>
-                              );
-                            }
-                            const c = cell(s, k as SignalKey);
-                            return (
-                              <td key={k} data-label={labelOf(k)} className={`msm-cell msm-cell--${k === 'pickers' && cell(s, 'unassigned') === 'high' ? 'high' : c}${wide}`}>
-                                {k === 'age' ? (
-                                  <Tag size="small" status={c === 'high' ? 'error' : c === 'mild' ? 'warning' : 'neutral'} title={t('msm.daysLong', { n: s.age })}>
-                                    {value(s, k)}
-                                  </Tag>
-                                ) : MIN_COLS.includes(k) ? (
-                                  (k === 'assign' ? s.assign : k === 'prep' ? prep(s) : k === 'instore' ? instore(s) : s.awt).toFixed(1)
-                                ) : k === 'pickers' ? (
-                                  <span className="msm-two">
-                                    {value(s, k)}
-                                    <small className={`msm-cell--${cell(s, 'unassigned')}`}>
-                                      {t('msm.waiting', { n: s.unassigned })}
-                                    </small>
-                                  </span>
-                                ) : k === 'late' || k === 'pfr' ? (
-                                  <span className="msm-two">
-                                    {value(s, k)}
-                                    <small className="msm-sub">{cnt(k === 'late' ? countOf(s.late, s.orders) : L.pfrCount, s.orders)}</small>
-                                  </span>
-                                ) : (
-                                  value(s, k as SignalKey)
-                                )}
-                                {charts && (k === 'late' || k === 'assign' || k === 'awt') && <Bullet value={k === 'late' ? s.late : k === 'assign' ? s.assign : s.awt} target={TARGET[k]} />}
-                              </td>
-                            );
-                          })}
-                          <td className="msm-cell-vs">{vsView(s)}</td>
-                        </tr>
-                      );
-                    })}
-                    {rows.length === 0 && (
-                      <tr>
-                        <td colSpan={cols.length + 2} className="msm-empty">
-                          {t('msm.noStores')}
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </section>
+            {storesCard}
           </div>
 
           {!mvp && <AttentionPanel
@@ -955,6 +995,9 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
             context={{ onEdit: () => setCtxEdit(true), on: (ty) => contextOn(ctxOn, ty), onChange: (ty, v) => { const n = { ...ctxOn, [ty]: v }; saveContext(n); setCtxOn(n); } }}
           />}
         </div>
+
+        </>
+        )}
 
         {histOpen && !mvp && <HistoryDrawer onClose={() => setHistOpen(false)} scoped={scoped} C={C} info={(k) => <Info k={k} />} />}
 

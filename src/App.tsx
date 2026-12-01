@@ -195,7 +195,7 @@ export default function App() {
           </div>
         </section>
       </div>
-      {iaOpen && <IATable onClose={() => setIaOpen(false)} />}
+      {iaOpen && <IATable mvp={tier === 'mvp'} onClose={() => setIaOpen(false)} />}
       {cxOpen && <ConceptsDrawer onClose={() => setCxOpen(false)} dark={dark} dir={s.lang === 'ar' ? 'rtl' : 'ltr'} />}
     </div>
   );

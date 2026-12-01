@@ -1,5 +1,6 @@
 import { coverage, criticalCount, instore, prep, score } from '../../domain/monitoring';
 import type { StoreRow } from '../../domain/monitoring';
+import { storeSeamless } from '../../domain/mvp';
 import { METRIC, storeLive, storeValue, vsYesterday } from '../../domain/metrics';
 
 /** Shared by the list and the cards: the column (or "critical") and whether the worst or the best store comes first. */
@@ -50,6 +51,8 @@ export function badness(s: StoreRow, k: string): number {
       return storeLive(s).issues.open;
     case 'perpicker':
       return storeLive(s).perPicker;
+    case 'seamless':
+      return storeSeamless(s).rate;
     case 'vsyday':
       return vsYesterday(s).delta;
     default:
