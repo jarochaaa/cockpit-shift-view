@@ -19,7 +19,7 @@
 /* Key metrics left, chart right; stacked below 1180px container width and on phones; the chart card matches the metrics card height */
 .msm-mvp-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--cp-spacing-large); align-items: stretch; }
 .msm-mvp-pair > .msm-card { margin: 0; min-width: 0; }
-@container cockpit (max-width: 1700px) { .msm-mvp-pair { grid-template-columns: minmax(0, 1fr); } }
+@container cockpit (max-width: 1100px) { .msm-mvp-pair { grid-template-columns: minmax(0, 1fr); } }
 .cockpit--v2[data-mobile] .msm-mvp-pair { grid-template-columns: minmax(0, 1fr); }
 .msm-mvp-pair > .msm-chartcard { display: flex; flex-direction: column; }
 .msm-mvp-pair > .msm-chartcard .net { flex: 1; display: flex; flex-direction: column; }
@@ -54,3 +54,21 @@
 .msm-mvp-tile--nocmp > .msm-tile__row { padding-inline-end: 0; }
 /* Time filter inside a card head */
 .msm-hd__actions .msm-timesel__wrap { flex: none; }
+
+/* Key metrics next to the chart (1101 to 1700px): the tiles are narrow, so DoD and WoW move to a strip along the bottom of each tile, side by side */
+@container cockpit (min-width: 1101px) and (max-width: 1700px) {
+  .msm-card--mvp .msm-mvp-tile { display: flex; flex-direction: column; padding-inline: var(--cp-spacing-large); padding-block-end: 0; }
+  .msm-card--mvp .msm-mvp-tile > .msm-tile__row { flex: 1; padding-inline-end: 0; padding-block-end: var(--cp-spacing-small); }
+  .msm-card--mvp .msm-mvp-cmp { position: static; flex-direction: row; width: auto; margin-inline: calc(-1 * var(--cp-spacing-large)); border-inline-start: 0; border-top: 1px solid var(--cp-border-color-normal); }
+  .msm-card--mvp .msm-mvp-d { flex-direction: row; justify-content: center; gap: var(--cp-spacing-xsmall); padding-block: var(--cp-spacing-xsmall); }
+  .msm-card--mvp .msm-mvp-d + .msm-mvp-d { border-top: 0; border-inline-start: 1px solid var(--cp-border-color-normal); }
+  .msm-card--mvp .msm-mvp-d::after { inset-inline-end: auto; inset-inline-start: 0; }
+  .msm-card--mvp .msm-mvp-d { gap: 3px; padding-inline: 2px; }
+  .msm-card--mvp .msm-mvp-d small { font-size: 10px; }
+  .msm-card--mvp .msm-mvp-d b { gap: 1px; }
+  .msm-card--mvp .msm-mvp-d b svg { width: 10px; height: 10px; }
+}
+
+/* Hovering anywhere on a tile highlights the whole tile, so it is clear where its numbers (value and comparisons) end */
+.msm-mvp-tile { transition: background-color 0.12s ease; }
+.msm-main .msm-strip .v2-stats > .msm-mvp-tile:hover, .msm-main .msm-grid > .msm-mvp-tile:hover, .msm-main .msm-strip .v2-stats > .msm-mvp-tile:focus-within, .msm-main .msm-grid > .msm-mvp-tile:focus-within { background-color: var(--cp-base-color-lowest); }
