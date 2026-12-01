@@ -23,10 +23,10 @@ export function useUpdated() {
 export const countOf = (ratePct: number, orders: number) => Math.round((ratePct / 100) * orders);
 
 // ---- Time window of Country performance -------------------------------------------------------------------------
-export type Win = 'today' | '1h' | '6h' | '12h' | '24h';
-export const WINDOWS: Win[] = ['today', '1h', '6h', '12h', '24h'];
+export type Win = 'today' | 'yday' | '1h' | '6h' | '12h' | '24h';
+export const WINDOWS: Win[] = ['today', 'yday', '1h', '6h', '12h', '24h'];
 /** Longer windows smooth out the evening peak, so speed and quality rates are a little better than in the last hour. */
-const WIN_FACTOR: Record<Win, number> = { '1h': 1, '6h': 0.97, '12h': 0.94, '24h': 0.9, today: 0.93 };
+const WIN_FACTOR: Record<Win, number> = { '1h': 1, '6h': 0.97, '12h': 0.94, '24h': 0.9, today: 0.93, yday: 0.92 };
 export function inWindow(key: string, v: number, w: Win, good: 'low' | 'high' = 'low') {
   if (w === '1h') return v;
   const f = WIN_FACTOR[w] * (1 + (rand(`${key}${w}`) - 0.5) * 0.06);
@@ -41,6 +41,8 @@ export function windowOrders(w: Win, lastHour: number, day: NetworkDay, nowHour:
       return lastHour;
     case 'today':
       return day.confirmed;
+    case 'yday':
+      return Math.round(day.orders.usual.reduce<number>((n, v) => n + v, 0) * 1.04);
     case '6h':
       return sum(a, nowHour - 5, nowHour);
     case '12h':

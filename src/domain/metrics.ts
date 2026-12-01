@@ -61,7 +61,7 @@ export const METRIC: Record<string, Metric> = Object.fromEntries(METRICS.map((x)
 /** Category of every data point, core signals included; the edit window groups its toggles by it. */
 export const CAT: Record<string, string> = {
   late: 'Order flow', unassigned: 'Order flow', assign: 'Speed', prep: 'Speed', instore: 'Speed', awt: 'Logistics', pickers: 'Staffing', pfr: 'Quality', fail: 'Quality', age: 'Escalation',
-  inprogress: 'Order flow', confirmed: 'Order flow', units: 'Order flow', nsfr: 'Quality', basket: 'Staffing', refunds: 'Quality', forecast: 'Order flow', successful: 'Order flow', pending: 'Order flow', perpicker: 'Staffing', issues: 'Order flow',
+  inprogress: 'Order flow', confirmed: 'Order flow', units: 'Order flow', nsfr: 'Quality', basket: 'Staffing', refunds: 'Quality', forecast: 'Order flow', successful: 'Order flow', pending: 'Order flow', perpicker: 'Staffing', issues: 'Order flow', seamless: 'Quality', idlepickers: 'Staffing', utrratio: 'Staffing',
   ...Object.fromEntries(METRICS.map((x) => [x.key, x.cat])),
 };
 export const CAT_ORDER = ['Order flow', 'Speed', 'Logistics', 'Staffing', 'Quality', 'Availability', 'Inbound', 'Store controls', 'Cost', 'Escalation'];

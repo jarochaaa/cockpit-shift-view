@@ -71,4 +71,5 @@
 
 /* Hovering anywhere on a tile highlights the whole tile, so it is clear where its numbers (value and comparisons) end */
 .msm-mvp-tile { transition: background-color 0.12s ease; }
-.msm-main .msm-strip .v2-stats > .msm-mvp-tile:hover, .msm-main .msm-grid > .msm-mvp-tile:hover, .msm-main .msm-strip .v2-stats > .msm-mvp-tile:focus-within, .msm-main .msm-grid > .msm-mvp-tile:focus-within { background-color: var(--cp-base-color-lowest); }
+.msm-tile { transition: background-color 0.12s ease; }
+.msm-main .msm-strip .v2-stats > .msm-tile:hover, .msm-main .msm-grid > .msm-tile:hover, .msm-main .msm-strip .v2-stats > .msm-tile:focus-within, .msm-main .msm-grid > .msm-tile:focus-within { background-color: var(--cp-base-color-lowest); }

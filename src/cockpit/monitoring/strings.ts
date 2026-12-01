@@ -481,8 +481,8 @@ const round2 = {
       dispatch: 'Dispatch time', picking: 'Picking time', packing: 'Packing time', packaging: 'Packaging time', delivery: 'Total delivery time',
     },
     sec: { basket: 'Avg basket value' },
-    win: { today: 'Today', '1h': 'Last 1h', '6h': '6h', '12h': '12h', '24h': '24h', aria: 'Time window' },
-    winLabel: { today: 'today so far', '1h': 'last hour', '6h': 'last 6 hours', '12h': 'last 12 hours', '24h': 'last 24 hours' },
+    win: { today: 'Today', yday: 'Yesterday', '1h': 'Last 1h', '6h': '6h', '12h': '12h', '24h': '24h', aria: 'Time window' },
+    winLabel: { today: 'today so far', yday: 'yesterday', '1h': 'last hour', '6h': 'last 6 hours', '12h': 'last 12 hours', '24h': 'last 24 hours' },
     weightedW: 'Weighted by order volume · {{n}} orders · {{win}}',
     date: { label: 'Date', today: 'Today', yesterday: 'Yesterday', '7d': 'Last 7 days', custom: 'Custom range', from: 'From', to: 'To', note: 'Changes the base date of the comparisons' },
     cmp: {
@@ -545,8 +545,8 @@ const round2 = {
       dispatch: 'Tiempo de despacho', picking: 'Tiempo de picking', packing: 'Tiempo de packing', packaging: 'Tiempo de empaque', delivery: 'Tiempo total de entrega',
     },
     sec: { basket: 'Valor de cesta prom.' },
-    win: { today: 'Hoy', '1h': 'Última 1h', '6h': '6h', '12h': '12h', '24h': '24h', aria: 'Ventana de tiempo' },
-    winLabel: { today: 'hoy hasta ahora', '1h': 'última hora', '6h': 'últimas 6 horas', '12h': 'últimas 12 horas', '24h': 'últimas 24 horas' },
+    win: { today: 'Hoy', yday: 'Ayer', '1h': 'Última 1h', '6h': '6h', '12h': '12h', '24h': '24h', aria: 'Ventana de tiempo' },
+    winLabel: { today: 'hoy hasta ahora', yday: 'ayer', '1h': 'última hora', '6h': 'últimas 6 horas', '12h': 'últimas 12 horas', '24h': 'últimas 24 horas' },
     weightedW: 'Ponderado por volumen · {{n}} pedidos · {{win}}',
     date: { label: 'Fecha', today: 'Hoy', yesterday: 'Ayer', '7d': 'Últimos 7 días', custom: 'Rango personalizado', from: 'Desde', to: 'Hasta', note: 'Cambia la fecha base de las comparaciones' },
     cmp: {
@@ -609,8 +609,8 @@ const round2 = {
       dispatch: 'وقت الإرسال', picking: 'وقت الالتقاط', packing: 'وقت التعبئة', packaging: 'وقت التغليف', delivery: 'إجمالي وقت التوصيل',
     },
     sec: { basket: 'متوسط قيمة السلة' },
-    win: { today: 'اليوم', '1h': 'آخر ساعة', '6h': '6 ساعات', '12h': '12 ساعة', '24h': '24 ساعة', aria: 'النافذة الزمنية' },
-    winLabel: { today: 'اليوم حتى الآن', '1h': 'آخر ساعة', '6h': 'آخر 6 ساعات', '12h': 'آخر 12 ساعة', '24h': 'آخر 24 ساعة' },
+    win: { today: 'اليوم', yday: 'أمس', '1h': 'آخر ساعة', '6h': '6 ساعات', '12h': '12 ساعة', '24h': '24 ساعة', aria: 'النافذة الزمنية' },
+    winLabel: { today: 'اليوم حتى الآن', yday: 'أمس', '1h': 'آخر ساعة', '6h': 'آخر 6 ساعات', '12h': 'آخر 12 ساعة', '24h': 'آخر 24 ساعة' },
     weightedW: 'مرجّح بحجم الطلبات · {{n}} طلب · {{win}}',
     date: { label: 'التاريخ', today: 'اليوم', yesterday: 'أمس', '7d': 'آخر 7 أيام', custom: 'نطاق مخصص', from: 'من', to: 'إلى', note: 'يغيّر تاريخ الأساس للمقارنات' },
     cmp: {
@@ -1034,7 +1034,7 @@ const round6 = {
   en: {
     date: { button: 'Date: {{v}}', note2: 'Comparisons (DoD, WoW, MoM) use this date as the base.', rangeDays: '{{n}} d' },
     meta: { live: 'Refreshed every 5 min', perf: '{{n}} orders · {{win}}', hist: '{{period}} average · {{n}} days', orders: 'By hour · all stores', pickers: 'By hour · all stores' },
-    perf: { filter: 'Time window and history', window: 'Time window', history: 'History', basisWin: { today: 'Today', '1h': 'Last 1h', '6h': 'Last 6h', '12h': 'Last 12h', '24h': 'Last 24h' }, basisHist: '{{n}} d average' },
+    perf: { filter: 'Time window and history', window: 'Time window', history: 'History', basisWin: { today: 'Today', yday: 'Yesterday', '1h': 'Last 1h', '6h': 'Last 6h', '12h': 'Last 12h', '24h': 'Last 24h' }, basisHist: '{{n}} d average' },
     succ: { full: { dod: 'Day over day (same hour yesterday)', wow: 'Week over week (same day last week)', mom: 'Month over month (same day last month)' }, rows: { dod: 'vs yesterday', wow: 'vs same day last week', mom: 'vs same day last month' } },
     filters: { title: 'Filters', critical: 'Critical alerts only', clear2: 'Clear filters', count: '{{n}} active' },
     cluster: { label: 'Store groups', help: 'Choose one or more groups of stores', opt: '{{city}} · {{n}} stores' },
@@ -1043,7 +1043,7 @@ const round6 = {
   es: {
     date: { button: 'Fecha: {{v}}', note2: 'Las comparaciones (DoD, WoW, MoM) usan esta fecha como base.', rangeDays: '{{n}} d' },
     meta: { live: 'Se actualiza cada 5 min', perf: '{{n}} pedidos · {{win}}', hist: 'Promedio {{period}} · {{n}} días', orders: 'Por hora · todas las tiendas', pickers: 'Por hora · todas las tiendas' },
-    perf: { filter: 'Ventana de tiempo e historial', window: 'Ventana de tiempo', history: 'Historial', basisWin: { today: 'Hoy', '1h': 'Última 1h', '6h': 'Últimas 6h', '12h': 'Últimas 12h', '24h': 'Últimas 24h' }, basisHist: 'Promedio {{n}} d' },
+    perf: { filter: 'Ventana de tiempo e historial', window: 'Ventana de tiempo', history: 'Historial', basisWin: { today: 'Hoy', yday: 'Ayer', '1h': 'Última 1h', '6h': 'Últimas 6h', '12h': 'Últimas 12h', '24h': 'Últimas 24h' }, basisHist: 'Promedio {{n}} d' },
     succ: { full: { dod: 'Día contra día (misma hora de ayer)', wow: 'Semana contra semana (mismo día de la semana pasada)', mom: 'Mes contra mes (mismo día del mes pasado)' }, rows: { dod: 'vs ayer', wow: 'vs el mismo día de la semana pasada', mom: 'vs el mismo día del mes pasado' } },
     filters: { title: 'Filtros', critical: 'Solo alertas críticas', clear2: 'Borrar filtros', count: '{{n}} activos' },
     cluster: { label: 'Grupos de tiendas', help: 'Elige uno o más grupos de tiendas', opt: '{{city}} · {{n}} tiendas' },
@@ -1052,7 +1052,7 @@ const round6 = {
   ar: {
     date: { button: 'التاريخ: {{v}}', note2: 'تستخدم المقارنات (DoD وWoW وMoM) هذا التاريخ أساسًا لها.', rangeDays: '{{n}} يوم' },
     meta: { live: 'يتحدّث كل 5 دقائق', perf: '{{n}} طلبًا · {{win}}', hist: 'متوسط {{period}} · {{n}} يومًا', orders: 'حسب الساعة · كل المتاجر', pickers: 'حسب الساعة · كل المتاجر' },
-    perf: { filter: 'النافذة الزمنية والسجل', window: 'النافذة الزمنية', history: 'السجل', basisWin: { today: 'اليوم', '1h': 'آخر ساعة', '6h': 'آخر 6 ساعات', '12h': 'آخر 12 ساعة', '24h': 'آخر 24 ساعة' }, basisHist: 'متوسط {{n}} يوم' },
+    perf: { filter: 'النافذة الزمنية والسجل', window: 'النافذة الزمنية', history: 'السجل', basisWin: { today: 'اليوم', yday: 'أمس', '1h': 'آخر ساعة', '6h': 'آخر 6 ساعات', '12h': 'آخر 12 ساعة', '24h': 'آخر 24 ساعة' }, basisHist: 'متوسط {{n}} يوم' },
     succ: { full: { dod: 'يوم مقابل يوم (الساعة نفسها أمس)', wow: 'أسبوع مقابل أسبوع (اليوم نفسه الأسبوع الماضي)', mom: 'شهر مقابل شهر (اليوم نفسه الشهر الماضي)' }, rows: { dod: 'مقارنة بأمس', wow: 'مقارنة باليوم نفسه الأسبوع الماضي', mom: 'مقارنة باليوم نفسه الشهر الماضي' } },
     filters: { title: 'عوامل التصفية', critical: 'التنبيهات الحرجة فقط', clear2: 'مسح عوامل التصفية', count: '{{n}} نشطة' },
     cluster: { label: 'مجموعات المتاجر', help: 'اختر مجموعة متاجر أو أكثر', opt: '{{city}} · {{n}} متجرًا' },

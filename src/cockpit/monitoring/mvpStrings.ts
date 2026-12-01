@@ -55,6 +55,8 @@ const en = {
     of: '{{n}} of {{d}} orders',
     col: { late: 'Late orders', unassigned: 'Unassigned orders', inprogress: 'Orders in progress', pickers: 'Idle / active pickers', successful: 'Successful orders', prep: 'Prep time', assign: 'Assignment time', seamless: 'Seamless order rate', pfr: 'PFR', issues: 'Order issues', fail: 'Fail rate', utr: 'UTR', basket: 'Avg basket size' },
     storesNote: 'The time filter applies to the key metric columns. The four live columns always show the current state.',
+    storesNoteVision: 'The time filter applies to Successful orders, Prep time, Assignment time, Seamless order rate, PFR, Fail rate and UTR. Last hour keeps every column as it is. The other columns always show the current state.',
+    colx: { idlepickers: 'Idle / active pickers', utrratio: 'UTR (active / idle time)' },
   },
   def: {
     mvpLive: ['Open orders and pickers on the floor right now, summed across the stores in scope.', 'Sum of store counts.', '[tbc]', 'Not configurable in the MVP.', 'SMC, Shopper'],
@@ -128,6 +130,8 @@ const es = {
     of: '{{n}} de {{d}} pedidos',
     col: { late: 'Pedidos tarde', unassigned: 'Pedidos sin asignar', inprogress: 'Pedidos en curso', pickers: 'Pickers inactivos / activos', successful: 'Pedidos exitosos', prep: 'Tiempo de preparación', assign: 'Tiempo de asignación', seamless: 'Tasa de pedidos sin fricción', pfr: 'PFR', issues: 'Incidencias de pedidos', fail: 'Tasa de fallos', utr: 'UTR', basket: 'Tamaño medio de cesta' },
     storesNote: 'El filtro de tiempo se aplica a las columnas de métricas clave. Las cuatro columnas en vivo siempre muestran el estado actual.',
+    storesNoteVision: 'El filtro de tiempo se aplica a Pedidos exitosos, Tiempo de preparación, Tiempo de asignación, Tasa de pedidos sin fricción, PFR, Tasa de fallos y UTR. Última hora deja todas las columnas como están. Las demás columnas siempre muestran el estado actual.',
+    colx: { idlepickers: 'Pickers inactivos / activos', utrratio: 'UTR (tiempo activo / inactivo)' },
   },
   def: {
     mvpLive: ['Pedidos abiertos y pickers en tienda ahora, sumados en las tiendas del alcance.', 'Suma de conteos de tienda.', '[tbc]', 'No configurable en el MVP.', 'SMC, Shopper'],
@@ -201,6 +205,8 @@ const ar = {
     of: '{{n}} من {{d}} طلب',
     col: { late: 'الطلبات المتأخرة', unassigned: 'طلبات غير مسندة', inprogress: 'طلبات قيد التنفيذ', pickers: 'جامعون غير نشطين / نشطون', successful: 'الطلبات الناجحة', prep: 'وقت التحضير', assign: 'وقت الإسناد', seamless: 'معدل الطلبات السلسة', pfr: 'PFR', issues: 'مشكلات الطلبات', fail: 'معدل الفشل', utr: 'UTR', basket: 'متوسط حجم السلة' },
     storesNote: 'يُطبَّق مرشح الوقت على أعمدة المقاييس الرئيسية. تعرض الأعمدة الأربعة المباشرة الحالة الحالية دائمًا.',
+    storesNoteVision: 'يُطبَّق مرشح الوقت على الطلبات الناجحة ووقت التحضير ووقت الإسناد ومعدل الطلبات السلسة وPFR ومعدل الفشل وUTR. آخر ساعة تُبقي كل الأعمدة كما هي. تعرض الأعمدة الأخرى الحالة الحالية دائمًا.',
+    colx: { idlepickers: 'جامعون غير نشطين / نشطون', utrratio: 'UTR (الوقت النشط / غير النشط)' },
   },
   def: {
     mvpLive: ['الطلبات المفتوحة وجامعو الطلبات في المتجر الآن، مجموع المتاجر ضمن النطاق.', 'مجموع أعداد المتاجر.', '[tbc]', 'غير قابل للإعداد في MVP.', 'SMC, Shopper'],

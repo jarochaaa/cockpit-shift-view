@@ -39,7 +39,8 @@ import type { SortState } from './storeSort';
 import type { FilterChip } from './FilterChips';
 import { Blueprint } from './Blueprint';
 import { MvpOverview, MvpTime } from './MvpOverview';
-import { mvpMetrics } from '../../domain/mvp';
+import { MetricGraphCard } from './MetricGraphCard';
+import { mvpLive, mvpMetrics, storeSeamless } from '../../domain/mvp';
 import type { MvpWin } from '../../domain/mvp';
 import { Bullet, Sparkline } from './Charts';
 import type { Trend } from './Charts';
@@ -64,6 +65,8 @@ const signed = (v: number) => `${v >= 0 ? '+' : '−'}${Math.abs(Math.round(v * 
 
 const RationalesOn = createContext(true);
 const POP_W = 300;
+/** Data points that share the definition written for the MVP tile of the same name. */
+const DEF_ALIAS: Record<string, string> = { seamless: 'mvpSeamless', idlepickers: 'mvpPickers', utrratio: 'mvpUtr' };
 
 /** Soft grey "i" with two layers. The Definition (what it is, formula, where the target comes from, who can configure it, source, freshness)
  *  is always visible; the design rationale (why / where / how, feasibility) only shows when Rationales is on, below the definition.
@@ -89,7 +92,7 @@ export function Info({ k, extra }: { k: string; extra?: ReactNode }) {
   const row = metric ? IA_ROWS.find((r) => r.metric === metric.ia) : undefined;
   const tbc = t('msm.tbc');
   const fill = (s: string) => (s === '[tbc]' ? tbc.charAt(0).toUpperCase() + tbc.slice(1) : s.split('[tbc]').join(tbc));
-  const raw = t(`msm.def.${k}`, { returnObjects: true, defaultValue: '' }) as unknown;
+  const raw = t(`msm.def.${DEF_ALIAS[k] ?? k}`, { returnObjects: true, defaultValue: '' }) as unknown;
   const def: string[] | null = Array.isArray(raw) ? (raw as string[]).map(fill) : row ? [row.desc, fill('[tbc]'), fill('[tbc]'), fill('[tbc]'), row.source] : null;
   if (!def && !on) return null;
   const rk = ['nsfr', 'basket', 'refunds', 'forecast'].includes(k) ? 'secondary' : k;
@@ -163,6 +166,9 @@ const MVP_COLS = ['late', 'unassigned', 'inprogress', 'pickers', 'successful', '
 const MVP_INFO: Record<string, string> = { late: 'mvpLate', unassigned: 'mvpUnassigned', inprogress: 'mvpInprogress', pickers: 'mvpPickers', successful: 'mvpSuccessful', prep: 'mvpPrep', assign: 'mvpAssign', seamless: 'mvpSeamless', pfr: 'mvpPfr', issues: 'mvpIssues', fail: 'mvpFail', utr: 'mvpUtr', basket: 'mvpBasket' };
 /** The four live columns show the current state; the others follow the list's time filter. */
 const MVP_LIVE_COLS = ['late', 'unassigned', 'inprogress', 'pickers'];
+const MVP_WIN_COLS = MVP_COLS.filter((k) => !MVP_LIVE_COLS.includes(k));
+/** End Vision: the columns that have a time-filter value; the others keep showing the current state. */
+const VIS_WIN_COLS = ['successful', 'prep', 'assign', 'seamless', 'pfr', 'fail', 'utrratio'];
 const MIN_COLS: string[] = ['assign', 'prep', 'awt', 'instore'];
 const statusOf = (s: StoreRow): Exclude<Status, 'all'> => {
   const a = nextAction(s);
@@ -245,6 +251,8 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
   const [win, setWin] = useState<Win>('1h');
   // MVP time filter of the stores list (Today, Yesterday, 24 / 12 / 6 hours, last hour, this week); the End Vision keeps its own windows above.
   const [mvpWin, setMvpWin] = useState<MvpWin>('today');
+  // End Vision: time filter of the stores list; Last hour is the current behaviour.
+  const [vWin, setVWin] = useState<MvpWin>('1h');
   // History range of Country performance: when set it replaces the time window (they are two groups of one choice).
   const [hist, setHist] = useState<HistRange | null>(null);
   const [histOpen, setHistOpen] = useState(false);
@@ -279,7 +287,11 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
   const clusterIds = [...new Set(scoped.map((s) => s.zone))];
   const inClusters = scoped.filter((s) => !clusters.length || clusters.includes(s.zone));
   // MVP: every store's key metrics for the list's time filter, from the same model as the tiles (so the columns add up to the Key metrics card).
-  const SM = new Map(mvp ? inClusters.map((s) => [s.id, mvpMetrics([s], day, mvpWin, scoped)] as const) : []);
+  const sw = mvp ? mvpWin : vWin;
+  const winCols = mvp ? MVP_WIN_COLS : VIS_WIN_COLS;
+  // End Vision keeps the current-state values until a time filter other than Last hour is picked.
+  const winOn = mvp || vWin !== '1h';
+  const SM = new Map(winOn ? inClusters.map((s) => [s.id, mvpMetrics([s], day, sw, scoped)] as const) : []);
   const mvpBad = (s: StoreRow, k: string) => {
     const m = SM.get(s.id);
     if (!m) return badness(s, k);
@@ -300,6 +312,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
       case 'issues':
         return m.issues;
       case 'utr':
+      case 'utrratio':
         return -m.utr;
       case 'basket':
         return -m.basket;
@@ -309,7 +322,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
   };
   const effKey = sortKeys.includes(sort.key) ? sort : DEFAULT_SORT;
   const sortBy = (list: StoreRow[]) =>
-    !mvp || effKey.key === 'name' || effKey.key === 'critical'
+    !winOn || !winCols.includes(effKey.key)
       ? sortStores(list, effKey)
       : [...list].sort((a, b) => (effKey.dir === 'worst' ? -1 : 1) * (mvpBad(a, effKey.key) - mvpBad(b, effKey.key)) || badness(b, 'critical') - badness(a, 'critical'));
   const rows = sortBy(inClusters.filter((s) => !statuses.length || statuses.includes(statusOf(s))).filter((s) => !criticalOnly || criticalCount(s) > 0).filter((s) => !needle || `${s.name} ${s.id}`.toLowerCase().includes(needle)));
@@ -358,7 +371,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
     };
   });
 
-  const labelOf = (k: string) => (mvp && MVP_INFO[k] ? t(`msm.mvp.col.${k}`) : k === 'seamless' ? t('msm.mvp.seamless') : EXTRA_BASE.includes(k) ? t(`msm.sec.${k}`) : t(`msm.k.${k}`, { defaultValue: METRIC[k]?.label ?? k }));
+  const labelOf = (k: string) => (mvp && MVP_INFO[k] ? t(`msm.mvp.col.${k}`) : winOn && k === 'successful' ? t('msm.mvp.col.successful') : k === 'idlepickers' || k === 'utrratio' ? t(`msm.mvp.colx.${k}`) : k === 'seamless' ? t('msm.mvp.seamless') : EXTRA_BASE.includes(k) ? t(`msm.sec.${k}`) : t(`msm.k.${k}`, { defaultValue: METRIC[k]?.label ?? k }));
   const fmtM = (x: Metric, v: number) => (x.unit === 'pct' ? `${v.toFixed(v < 3 ? 2 : 1)}%` : x.unit === 'min' ? min(v) : x.unit === 'sec' ? `${v.toFixed(1)}s` : x.unit === 'count' ? String(Math.round(v)) : v.toFixed(v < 10 ? 1 : 0));
   let sparkNow = false;
   let histNow: { delta: number; good: 'low' | 'high' } | null = null;
@@ -540,6 +553,19 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
         const v = sc('refunds', SECONDARY.refunds);
         return tile('refunds', pct(v), band(v, 1.5), pct(1.5), undefined, { count: ordersOf(countOf(v, D), D) });
       }
+      case 'seamless': {
+        // Same model as the MVP tile (partial, refunded, compensated or late orders, counted once), for the chosen time window.
+        const M = mvpMetrics(scoped, day, win);
+        return tile('seamless', pct((M.seamlessCount / Math.max(1, M.orders)) * 100), 'neutral', undefined, undefined, { count: ordersOf(M.seamlessCount, M.orders) });
+      }
+      case 'issues':
+        return tile('issues', String(issues.reduce((n, i) => n + i.open, 0)), 'neutral', undefined, t('msm.issues.actioned', { m: issues.reduce((n, i) => n + i.actioned, 0) }));
+      case 'idlepickers': {
+        const L = mvpLive(scoped);
+        return tile('idlepickers', `${L.idle} / ${L.active}`, 'neutral', undefined, t('msm.mvp.pickersNote', { n: L.idle + L.active }));
+      }
+      case 'utrratio':
+        return tile('utrratio', mvpMetrics(scoped, day, win).utr.toFixed(1), 'neutral', undefined, t('msm.mvp.utrNote'));
       case 'forecast':
         return tile('forecast', `+${SECONDARY.vsForecast}%`, 'neutral');
       default: {
@@ -640,7 +666,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
                 headRef={headRef}
                 title={<>{t('msm.ranking')} <Info k="ranking" /></>}
                 meta={t('msm.storesN', { n: rows.length })}
-                metaTip={mvp ? t('msm.mvp.storesNote') : undefined}
+                metaTip={mvp ? t('msm.mvp.storesNote') : t('msm.mvp.storesNoteVision')}
                 mid={
                   !mobile && (
                     <label className="msm-searchbox msm-hd__search">
@@ -651,7 +677,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
                 }
               >
                 {!mobile && filterBar}
-                {mvp && <MvpTime value={mvpWin} onChange={setMvpWin} />}
+                <MvpTime value={sw} onChange={mvp ? setMvpWin : setVWin} />
                 {!mobile && (
                   <span className="msm-viewtoggle" role="group" aria-label={t('msm.ranking')}>
                     <IconButton className="msm-edit" data-tip={t('msm.viewList')} aria-label={t('msm.viewList')} aria-pressed={view === 'list'} onClick={() => (hold(), setView('list'))}>
@@ -743,7 +769,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
                           </td>
                           {cols.map((k, ci) => {
                             const wide = ci === cols.length - 1 && cols.length % 2 === 1 ? ' msm-cell--wide' : '';
-                            const sm = mvp && !MVP_LIVE_COLS.includes(k) ? SM.get(s.id) : undefined;
+                            const sm = winOn && winCols.includes(k) ? SM.get(s.id) : undefined;
                             if (sm) {
                               const o = Math.max(1, sm.orders);
                               const two = (main: string, sub: string) => (
@@ -761,12 +787,27 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
                                   {k === 'pfr' && two(pct((sm.pfrCount / o) * 100), cnt(sm.pfrCount, sm.orders))}
                                   {k === 'issues' && two(sm.issues.toLocaleString('en-US'), t('msm.mvp.issuesNote', { p: sm.issueRate.toFixed(1) }))}
                                   {k === 'fail' && two(pct((sm.failCount / o) * 100), cnt(sm.failCount, sm.orders))}
-                                  {k === 'utr' && sm.utr.toFixed(1)}
+                                  {(k === 'utr' || k === 'utrratio') && sm.utr.toFixed(1)}
                                   {k === 'basket' && sm.basket.toFixed(1)}
                                 </td>
                               );
                             }
-                            if (mvp && k === 'pickers') {
+                            if (k === 'seamless' || k === 'utrratio') {
+                              const g = storeSeamless(s);
+                              return (
+                                <td key={k} data-label={labelOf(k)} className={`msm-cell${wide}`}>
+                                  {k === 'seamless' ? (
+                                    <span className="msm-two">
+                                      {pct(g.rate)}
+                                      <small className="msm-sub">{cnt(g.n, g.of)}</small>
+                                    </span>
+                                  ) : (
+                                    (s.active / Math.max(0.1, s.idle + 0.2 * s.active)).toFixed(1)
+                                  )}
+                                </td>
+                              );
+                            }
+                            if ((mvp && k === 'pickers') || k === 'idlepickers') {
                               return (
                                 <td key={k} data-label={labelOf(k)} className={`msm-cell${wide}`}>
                                   {`${s.idle} / ${s.active}`}
@@ -1021,6 +1062,8 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
                 <PickersChart day={day} />
               </section>
             </div>
+
+            <MetricGraphCard scoped={scoped} day={day} info={(k) => <Info k={k} />} />
 
             {storesCard}
           </div>

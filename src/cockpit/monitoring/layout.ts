@@ -12,9 +12,9 @@ const more = (b: BlockId) => METRICS.filter((x) => x.blocks.includes(b)).map((x)
  * then the points added by the validation feedback.
  */
 export const BLOCKS: Record<EditBlock, { capacity: number; options: string[]; defaults: string[] }> = {
-  live: { capacity: 6, options: byCat([...new Set(['late', 'assign', 'unassigned', 'pickers', 'prep', 'instore', 'awt', 'pfr', 'fail', 'inprogress', 'successful', 'pending', 'perpicker', 'confirmed', 'units', ...more('live')])]), defaults: ['late', 'assign', 'unassigned', 'pickers', 'awt', 'successful'] },
-  perf: { capacity: 8, options: byCat([...new Set(['instore', 'prep', 'awt', 'pfr', 'fail', 'late', 'assign', 'pickers', 'unassigned', 'nsfr', 'basket', 'basketunits', 'refunds', 'pending', 'perpicker', 'forecast', ...more('perf'), ...more('extras')])]), defaults: ['prep', 'instore', 'awt', 'pfr', 'fail', 'forecast', 'nsfr', 'basket'] },
-  table: { capacity: 10, options: byCat([...new Set(['late', 'assign', 'unassigned', 'inprogress', 'pickers', 'prep', 'instore', 'awt', 'pfr', 'fail', 'age', 'successful', 'pending', 'issues', 'perpicker', ...more('table')])]), defaults: ['late', 'assign', 'unassigned', 'prep', 'pickers', 'awt', 'pfr', 'nsfr', 'inprogress', 'successful'] },
+  live: { capacity: 6, options: byCat([...new Set(['late', 'assign', 'unassigned', 'pickers', 'prep', 'instore', 'awt', 'pfr', 'fail', 'inprogress', 'successful', 'pending', 'perpicker', 'confirmed', 'units', 'seamless', 'issues', 'idlepickers', 'utrratio', ...more('live')])]), defaults: ['late', 'assign', 'unassigned', 'pickers', 'awt', 'successful'] },
+  perf: { capacity: 8, options: byCat([...new Set(['instore', 'prep', 'awt', 'pfr', 'fail', 'late', 'assign', 'pickers', 'unassigned', 'nsfr', 'basket', 'basketunits', 'refunds', 'pending', 'perpicker', 'forecast', 'seamless', 'issues', 'idlepickers', 'utrratio', ...more('perf'), ...more('extras')])]), defaults: ['prep', 'instore', 'awt', 'pfr', 'fail', 'forecast', 'nsfr', 'basket'] },
+  table: { capacity: 10, options: byCat([...new Set(['late', 'assign', 'unassigned', 'inprogress', 'pickers', 'prep', 'instore', 'awt', 'pfr', 'fail', 'age', 'successful', 'pending', 'issues', 'perpicker', 'seamless', 'idlepickers', 'utrratio', ...more('table')])]), defaults: ['late', 'assign', 'unassigned', 'prep', 'pickers', 'awt', 'pfr', 'nsfr', 'inprogress', 'successful'] },
 };
 
 const KEY = 'msm-data-layout-v8';
