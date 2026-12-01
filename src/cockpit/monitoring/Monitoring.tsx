@@ -34,12 +34,12 @@ import type { AlertKpi } from '../../domain/alerts';
 import { FilterChips } from './FilterChips';
 import { CardHead, DateControl, PerfFilter, StoresFilter, StoresSort } from './OverviewControls';
 import type { StatusOpt } from './OverviewControls';
-import { DEFAULT_SORT, isDefaultSort, lowerIsWorse, sortStores } from './storeSort';
+import { DEFAULT_SORT, badness, isDefaultSort, lowerIsWorse, sortStores } from './storeSort';
 import type { SortState } from './storeSort';
 import type { FilterChip } from './FilterChips';
 import { Blueprint } from './Blueprint';
-import { MvpOverview } from './MvpOverview';
-import { MVP_WINDOWS, storeSeamless } from '../../domain/mvp';
+import { MvpOverview, MvpTime } from './MvpOverview';
+import { mvpMetrics } from '../../domain/mvp';
 import type { MvpWin } from '../../domain/mvp';
 import { Bullet, Sparkline } from './Charts';
 import type { Trend } from './Charts';
@@ -157,8 +157,12 @@ const STATUSES: Status[] = ['all', 'critical', 'risk', 'ok'];
 const STATUS_TONE: Record<Exclude<Status, 'all'>, 'error' | 'warning' | 'info' | 'success'> = { critical: 'error', risk: 'warning', ok: 'success' };
 const STATUS_ICON: Record<Status, 'dashboard' | 'flag' | 'trending' | 'checkCircle'> = { all: 'dashboard', critical: 'flag', risk: 'trending', ok: 'checkCircle' };
 const EXTRA_BASE = ['nsfr', 'basket', 'refunds', 'forecast'];
-/** Stores table columns of the MVP, matching its tiles. */
-const MVP_COLS = ['late', 'unassigned', 'inprogress', 'prep', 'assign', 'fail', 'pfr', 'seamless', 'utr', 'successful'];
+/** Stores table columns of the MVP: one per tile, in the tiles' order (four live, then the nine key metrics with Avg basket size last). */
+const MVP_COLS = ['late', 'unassigned', 'inprogress', 'pickers', 'successful', 'prep', 'assign', 'seamless', 'pfr', 'issues', 'fail', 'utr', 'basket'];
+/** Info popover of each MVP column: the same definition as its tile. */
+const MVP_INFO: Record<string, string> = { late: 'mvpLate', unassigned: 'mvpUnassigned', inprogress: 'mvpInprogress', pickers: 'mvpPickers', successful: 'mvpSuccessful', prep: 'mvpPrep', assign: 'mvpAssign', seamless: 'mvpSeamless', pfr: 'mvpPfr', issues: 'mvpIssues', fail: 'mvpFail', utr: 'mvpUtr', basket: 'mvpBasket' };
+/** The four live columns show the current state; the others follow the list's time filter. */
+const MVP_LIVE_COLS = ['late', 'unassigned', 'inprogress', 'pickers'];
 const MIN_COLS: string[] = ['assign', 'prep', 'awt', 'instore'];
 const statusOf = (s: StoreRow): Exclude<Status, 'all'> => {
   const a = nextAction(s);
@@ -239,7 +243,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
     setCtxItems(v);
   };
   const [win, setWin] = useState<Win>('1h');
-  // MVP time filter (Hour, 6 hours, Today, 24 hours, This week); the End Vision keeps its own windows above.
+  // MVP time filter of the stores list (Today, Yesterday, 24 / 12 / 6 hours, last hour, this week); the End Vision keeps its own windows above.
   const [mvpWin, setMvpWin] = useState<MvpWin>('today');
   // History range of Country performance: when set it replaces the time window (they are two groups of one choice).
   const [hist, setHist] = useState<HistRange | null>(null);
@@ -274,10 +278,41 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
   // Store groups: the mock groups follow the city / area of each store. Empty selection = all groups.
   const clusterIds = [...new Set(scoped.map((s) => s.zone))];
   const inClusters = scoped.filter((s) => !clusters.length || clusters.includes(s.zone));
-  const rows = sortStores(
-    inClusters.filter((s) => !statuses.length || statuses.includes(statusOf(s))).filter((s) => !criticalOnly || criticalCount(s) > 0).filter((s) => !needle || `${s.name} ${s.id}`.toLowerCase().includes(needle)),
-    sortKeys.includes(sort.key) ? sort : DEFAULT_SORT,
-  );
+  // MVP: every store's key metrics for the list's time filter, from the same model as the tiles (so the columns add up to the Key metrics card).
+  const SM = new Map(mvp ? inClusters.map((s) => [s.id, mvpMetrics([s], day, mvpWin, scoped)] as const) : []);
+  const mvpBad = (s: StoreRow, k: string) => {
+    const m = SM.get(s.id);
+    if (!m) return badness(s, k);
+    const o = Math.max(1, m.orders);
+    switch (k) {
+      case 'successful':
+        return -m.successful;
+      case 'prep':
+        return m.prep;
+      case 'assign':
+        return m.assign;
+      case 'seamless':
+        return m.seamlessCount / o;
+      case 'pfr':
+        return m.pfrCount / o;
+      case 'fail':
+        return m.failCount / o;
+      case 'issues':
+        return m.issues;
+      case 'utr':
+        return -m.utr;
+      case 'basket':
+        return -m.basket;
+      default:
+        return badness(s, k);
+    }
+  };
+  const effKey = sortKeys.includes(sort.key) ? sort : DEFAULT_SORT;
+  const sortBy = (list: StoreRow[]) =>
+    !mvp || effKey.key === 'name' || effKey.key === 'critical'
+      ? sortStores(list, effKey)
+      : [...list].sort((a, b) => (effKey.dir === 'worst' ? -1 : 1) * (mvpBad(a, effKey.key) - mvpBad(b, effKey.key)) || badness(b, 'critical') - badness(a, 'critical'));
+  const rows = sortBy(inClusters.filter((s) => !statuses.length || statuses.includes(statusOf(s))).filter((s) => !criticalOnly || criticalCount(s) > 0).filter((s) => !needle || `${s.name} ${s.id}`.toLowerCase().includes(needle)));
   // The store level view is the Legacy one everywhere; App decides what renders for page 'overview'.
   const openStore = (id: string) => dispatch({ type: 'page', page: 'overview', warehouseId: id });
   const count = (st: Status) => (st === 'all' ? inClusters.length : inClusters.filter((s) => statusOf(s) === st).length);
@@ -323,7 +358,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
     };
   });
 
-  const labelOf = (k: string) => (k === 'seamless' ? t('msm.mvp.seamless') : EXTRA_BASE.includes(k) ? t(`msm.sec.${k}`) : t(`msm.k.${k}`, { defaultValue: METRIC[k]?.label ?? k }));
+  const labelOf = (k: string) => (mvp && MVP_INFO[k] ? t(`msm.mvp.col.${k}`) : k === 'seamless' ? t('msm.mvp.seamless') : EXTRA_BASE.includes(k) ? t(`msm.sec.${k}`) : t(`msm.k.${k}`, { defaultValue: METRIC[k]?.label ?? k }));
   const fmtM = (x: Metric, v: number) => (x.unit === 'pct' ? `${v.toFixed(v < 3 ? 2 : 1)}%` : x.unit === 'min' ? min(v) : x.unit === 'sec' ? `${v.toFixed(1)}s` : x.unit === 'count' ? String(Math.round(v)) : v.toFixed(v < 10 ? 1 : 0));
   let sparkNow = false;
   let histNow: { delta: number; good: 'low' | 'high' } | null = null;
@@ -605,6 +640,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
                 headRef={headRef}
                 title={<>{t('msm.ranking')} <Info k="ranking" /></>}
                 meta={t('msm.storesN', { n: rows.length })}
+                metaTip={mvp ? t('msm.mvp.storesNote') : undefined}
                 mid={
                   !mobile && (
                     <label className="msm-searchbox msm-hd__search">
@@ -615,6 +651,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
                 }
               >
                 {!mobile && filterBar}
+                {mvp && <MvpTime value={mvpWin} onChange={setMvpWin} />}
                 {!mobile && (
                   <span className="msm-viewtoggle" role="group" aria-label={t('msm.ranking')}>
                     <IconButton className="msm-edit" data-tip={t('msm.viewList')} aria-label={t('msm.viewList')} aria-pressed={view === 'list'} onClick={() => (hold(), setView('list'))}>
@@ -660,7 +697,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
                       {cols.map((k) => (
                         <th key={k} aria-sort={ariaSort(k)}>
                           <span className="msm-th">
-                            {sortBtn(k, `${labelOf(k)}${MIN_COLS.includes(k) || METRIC[k]?.unit === 'min' ? ` (${unit})` : ''}`)} <Info k={k} />
+                            {sortBtn(k, `${labelOf(k)}${MIN_COLS.includes(k) || METRIC[k]?.unit === 'min' ? ` (${unit})` : ''}`)} <Info k={mvp ? MVP_INFO[k] : k} />
                           </span>
                         </th>
                       ))}
@@ -706,6 +743,36 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
                           </td>
                           {cols.map((k, ci) => {
                             const wide = ci === cols.length - 1 && cols.length % 2 === 1 ? ' msm-cell--wide' : '';
+                            const sm = mvp && !MVP_LIVE_COLS.includes(k) ? SM.get(s.id) : undefined;
+                            if (sm) {
+                              const o = Math.max(1, sm.orders);
+                              const two = (main: string, sub: string) => (
+                                <span className="msm-two">
+                                  {main}
+                                  <small className="msm-sub">{sub}</small>
+                                </span>
+                              );
+                              return (
+                                <td key={k} data-label={labelOf(k)} className={`msm-cell${wide}`}>
+                                  {k === 'successful' && sm.successful.toLocaleString('en-US')}
+                                  {k === 'prep' && sm.prep.toFixed(1)}
+                                  {k === 'assign' && sm.assign.toFixed(1)}
+                                  {k === 'seamless' && two(pct((sm.seamlessCount / o) * 100), cnt(sm.seamlessCount, sm.orders))}
+                                  {k === 'pfr' && two(pct((sm.pfrCount / o) * 100), cnt(sm.pfrCount, sm.orders))}
+                                  {k === 'issues' && two(sm.issues.toLocaleString('en-US'), t('msm.mvp.issuesNote', { p: sm.issueRate.toFixed(1) }))}
+                                  {k === 'fail' && two(pct((sm.failCount / o) * 100), cnt(sm.failCount, sm.orders))}
+                                  {k === 'utr' && sm.utr.toFixed(1)}
+                                  {k === 'basket' && sm.basket.toFixed(1)}
+                                </td>
+                              );
+                            }
+                            if (mvp && k === 'pickers') {
+                              return (
+                                <td key={k} data-label={labelOf(k)} className={`msm-cell${wide}`}>
+                                  {`${s.idle} / ${s.active}`}
+                                </td>
+                              );
+                            }
                             if (METRIC[k]) {
                               const x = METRIC[k];
                               const v = storeValue(x, s);
@@ -754,17 +821,6 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
                                       </>
                                     )}
                                     {k === 'successful' && L.successful.toLocaleString('en-US')}
-                                  </span>
-                                </td>
-                              );
-                            }
-                            if (k === 'seamless') {
-                              const g = storeSeamless(s);
-                              return (
-                                <td key={k} data-label={labelOf(k)} className={`msm-cell${wide}`}>
-                                  <span className="msm-two">
-                                    {pct(g.rate)}
-                                    <small className="msm-sub">{cnt(g.n, g.of)}</small>
                                   </span>
                                 </td>
                               );
@@ -824,11 +880,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
           <div className="v2-page-header__actions">
             <span className="msm-fresh">{t('msm.updatedAt', { t: upd })}</span>
             <StoresLive stores={scoped} short={mobile} />
-            {mvp ? (
-              <Select className="v2-range msm-timesel" wrapperClassName="v2-range-wrap msm-timesel__wrap" aria-label={t('msm.mvp.time')} value={mvpWin} onChange={(v) => setMvpWin(v as MvpWin)} options={MVP_WINDOWS.map((w) => ({ value: w, label: mobile ? t(`msm.mvp.timeOpt.${w}`) : `${t('msm.mvp.time')}: ${t(`msm.mvp.timeOpt.${w}`)}` }))} />
-            ) : (
-              <DateControl base={base} setBase={setBase} />
-            )}
+            {!mvp && <DateControl base={base} setBase={setBase} />}
             <Button variant="secondary" status="inverse" size="medium" className="v2-pill v2-help" aria-label={t('v2.help')} startIcon={<img src={helpCircle} alt="" />}>
               {t('v2.help')}
             </Button>
@@ -883,7 +935,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
 
         {mvp ? (
           <div className="msm-layout msm-layout--solo">
-            <MvpOverview scoped={scoped} day={day} win={mvpWin} mobile={mobile} info={(k) => <Info k={k} />}>
+            <MvpOverview scoped={scoped} day={day} mobile={mobile} info={(k) => <Info k={k} />}>
               {storesCard}
             </MvpOverview>
           </div>

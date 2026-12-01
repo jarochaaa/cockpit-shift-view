@@ -12,7 +12,7 @@ export const DEFAULT_SORT: SortState = { key: 'critical', dir: 'worst' };
 export const isDefaultSort = (s: SortState) => s.key === DEFAULT_SORT.key && s.dir === DEFAULT_SORT.dir;
 
 /** Where a lower value is the worse one. */
-export const lowerIsWorse = (k: string) => k === 'pickers' || k === 'successful' || METRIC[k]?.good === 'high';
+export const lowerIsWorse = (k: string) => k === 'pickers' || k === 'successful' || k === 'basket' || METRIC[k]?.good === 'high';
 
 /** Higher = worse, so "worst first" is a plain descending sort. Default "critical" is the alert count first, then the ranking score. */
 export function badness(s: StoreRow, k: string): number {

@@ -41,9 +41,16 @@ const path = (vals: number[], top: number, stepped = false) =>
     })
     .join(' ');
 
-function Frame({ top, ticks, children, bars, unit, legend }: { top: number; ticks: number[]; children: React.ReactNode; bars?: React.ReactNode; unit: string; legend: { cls: string; text: string }[] }) {
+/** Where the plot starts and how it is divided: Vision charts use the working day; the MVP graph passes its own slots, "Now" position and x labels. */
+interface Geo {
+  now: number | null;
+  labels: { at: number; text: string }[];
+}
+
+function Frame({ top, ticks, children, bars, unit, legend, geo }: { top: number; ticks: number[]; children: React.ReactNode; bars?: React.ReactNode; unit: string; legend: { cls: string; text: string }[]; geo?: Geo }) {
   const { t } = useTranslation();
-  const nowX = ((NOW_HOUR + NOW_FRACTION - FIRST) / COUNT) * 100;
+  const now = geo ? geo.now : (NOW_HOUR + NOW_FRACTION - FIRST) / COUNT;
+  const labels = geo ? geo.labels : hoursShown.filter((h) => h % 3 === 0).map((h) => ({ at: (h - FIRST + 0.5) / COUNT, text: `${h} h` }));
   return (
     <div className="net" dir="ltr" role="img" aria-label={unit}>
       <span className="net__unit">{unit}</span>
@@ -61,22 +68,22 @@ function Frame({ top, ticks, children, bars, unit, legend }: { top: number; tick
               <line key={v} className="net__grid" x1="0" x2={W} y1={H - (v / top) * H} y2={H - (v / top) * H} />
             ))}
             {children}
-            <line className="net__nowline" x1={((NOW_HOUR + NOW_FRACTION - FIRST) * SLOT).toFixed(1)} x2={((NOW_HOUR + NOW_FRACTION - FIRST) * SLOT).toFixed(1)} y1="0" y2={H} />
+            {now != null && <line className="net__nowline" x1={(now * W).toFixed(1)} x2={(now * W).toFixed(1)} y1="0" y2={H} />}
           </svg>
           {bars}
-          <span className="net__tag" style={{ left: `${nowX}%` }}>
-            {t('msm.net.now')}
-          </span>
+          {now != null && (
+            <span className="net__tag" style={{ left: `${now * 100}%` }}>
+              {t('msm.net.now')}
+            </span>
+          )}
         </div>
       </div>
       <div className="net__x" aria-hidden>
-        {hoursShown
-          .filter((h) => h % 3 === 0)
-          .map((h) => (
-            <span key={h} style={{ left: `${((h - FIRST + 0.5) / COUNT) * 100}%` }}>
-              {h} h
-            </span>
-          ))}
+        {labels.map((l) => (
+          <span key={l.text + l.at} style={{ left: `${l.at * 100}%` }}>
+            {l.text}
+          </span>
+        ))}
       </div>
       <ul className="net__legend">
         {legend.map((l) => (
@@ -160,99 +167,112 @@ function niceAxis(max: number) {
   return { top: step * 3, ticks };
 }
 
-export type MvpFormat = 'columns' | 'stacked' | 'area' | 'step' | 'markers' | 'track';
+export type MvpFormat = 'columns' | 'stacked' | 'track';
 export interface MvpStage {
   name: string;
   cls: string;
   values: (number | null)[];
 }
 
-/** Smooth path through the points (Catmull-Rom turned into Beziers). */
-function smooth(p: { x: number; y: number }[]) {
-  if (p.length < 2) return '';
-  let d = `M${p[0].x.toFixed(1)},${p[0].y.toFixed(1)}`;
-  for (let i = 0; i < p.length - 1; i++) {
-    const a = p[i - 1] ?? p[i];
-    const b = p[i];
-    const c = p[i + 1];
-    const e = p[i + 2] ?? c;
-    d += ` C${(b.x + (c.x - a.x) / 6).toFixed(1)},${(b.y + (c.y - a.y) / 6).toFixed(1)} ${(c.x - (e.x - b.x) / 6).toFixed(1)},${(c.y - (e.y - b.y) / 6).toFixed(1)} ${c.x.toFixed(1)},${c.y.toFixed(1)}`;
-  }
-  return d;
-}
-
 /**
- * MVP graph: one metric per hour for today, in the same chart frame, axis and "Now" marker as the network charts.
- * Six formats: columns, stacked columns, smooth area, stepped area, line with markers and a baseline, columns on a light track.
- * Every hour is a hover and keyboard target: the hovered hour is highlighted, the others dim, and a tooltip shows hour and value.
+ * MVP graph: the chosen metric as bars with the previous period as a dashed line on top (the same pairing as the network charts),
+ * in the same chart frame, axis and "Now" marker. Three bar styles: columns, stacked columns (prep time stages) and columns on a light track.
+ * Every slot is a hover and keyboard target: the hovered bar is highlighted, the others dim, and a tooltip shows the slot, the value and the previous period.
  */
-export function MvpSeriesChart({ values, format, unit, label, fmtValue, stages }: { values: (number | null)[]; format: MvpFormat; unit: string; label: string; fmtValue: (v: number) => string; stages?: MvpStage[] }) {
+export function MvpSeriesChart({
+  labels,
+  values,
+  prev,
+  prevLabel,
+  now,
+  format,
+  unit,
+  label,
+  fmtValue,
+  stages,
+}: {
+  labels: string[];
+  values: (number | null)[];
+  prev: (number | null)[];
+  prevLabel: string;
+  now: number | null;
+  format: MvpFormat;
+  unit: string;
+  label: string;
+  fmtValue: (v: number) => string;
+  stages?: MvpStage[];
+}) {
   const [hot, setHot] = useState<number | null>(null);
-  const shown = inDay(values);
-  const max = Math.max(...shown.map((v) => v ?? 0), 0.01);
-  const { top, ticks } = format === 'columns' && max >= 100 ? axis(max * 1.05) : niceAxis(max * 1.1);
-  const pts = hoursShown.map((h) => ({ h, v: values[h] })).filter((p): p is { h: number; v: number } => p.v != null);
-  const xy = pts.map((p) => ({ x: cx(p.h), y: H - (p.v / top) * H }));
-  const mean = pts.reduce((n, p) => n + p.v, 0) / Math.max(1, pts.length);
-  const dim = (h: number) => (hot != null && hot !== h ? ' is-dim' : hot === h ? ' is-hot' : '');
-  const stepD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${((p.h - FIRST) * SLOT).toFixed(1)},${xy[i].y.toFixed(1)} L${((p.h - FIRST + 1) * SLOT).toFixed(1)},${xy[i].y.toFixed(1)}`).join(' ');
-  const base = xy.length ? `L${xy[xy.length - 1].x.toFixed(1)},${H} L${xy[0].x.toFixed(1)},${H} Z` : '';
-  const line = format === 'area' ? smooth(xy) : format === 'step' ? stepD : xy.map((q, i) => `${i === 0 ? 'M' : 'L'}${q.x.toFixed(1)},${q.y.toFixed(1)}`).join(' ');
-  const areaD = format === 'area' ? `${line} ${base}` : format === 'step' && pts.length ? `${stepD} L${((pts[pts.length - 1].h - FIRST + 1) * SLOT).toFixed(1)},${H} L${((pts[0].h - FIRST) * SLOT).toFixed(1)},${H} Z` : '';
-  const isBars = format === 'columns' || format === 'stacked' || format === 'track';
-  const hotPt = pts.find((p) => p.h === hot);
-  const tipLines = (h: number, v: number) => (stages ? [`${h} h · ${label}: ${fmtValue(v)}`, ...stages.map((s) => `${s.name}: ${fmtValue(s.values[h] ?? 0)}`)] : [`${h} h`, `${label}: ${fmtValue(v)}`]);
-  const tipH = hotPt ? tipLines(hotPt.h, hotPt.v) : [];
-  const tipLeft = hotPt ? ((hotPt.h - FIRST + 0.5) / COUNT) * 100 : 0;
-  const stackFrom = (h: number, i: number) => (stages ? stages.slice(0, i).reduce((n, s) => n + (s.values[h] ?? 0), 0) : 0);
+  const count = values.length;
+  const slot = W / count;
+  const cxi = (i: number) => (i + 0.5) * slot;
+  const max = Math.max(...values.map((v) => v ?? 0), ...prev.map((v) => v ?? 0), 0.01);
+  const { top, ticks } = max >= 100 ? axis(max * 1.05) : niceAxis(max * 1.1);
+  const barW = (count > 10 ? 0.62 : 0.5) / count;
+  const pts = values.map((v, i) => ({ i, v })).filter((p): p is { i: number; v: number } => p.v != null);
+  const prevPts = prev.map((v, i) => ({ i, v })).filter((p): p is { i: number; v: number } => p.v != null);
+  const line = prevPts.map((p, k) => `${k === 0 ? 'M' : 'L'}${cxi(p.i).toFixed(1)},${(H - (p.v / top) * H).toFixed(1)}`).join(' ');
+  const dim = (i: number) => (hot != null && hot !== i ? ' is-dim' : hot === i ? ' is-hot' : '');
+  const stackFrom = (i: number, k: number) => (stages ? stages.slice(0, k).reduce((n, s) => n + (s.values[i] ?? 0), 0) : 0);
+  const bar = (i: number, from: number, v: number, cls: string, key: string) => (
+    <span
+      key={key}
+      className={`net__bar net__bar--${cls}`}
+      style={{ left: `${((i + 0.5) / count - barW / 2) * 100}%`, width: `${barW * 100}%`, bottom: `${(from / top) * 100}%`, height: `${(v / top) * 100}%` }}
+    />
+  );
+  const tipLines = (i: number, v: number) => [
+    labels[i],
+    `${label}: ${fmtValue(v)}`,
+    ...(stages ? stages.map((s) => `${s.name}: ${fmtValue(s.values[i] ?? 0)}`) : []),
+    ...(prev[i] != null ? [`${prevLabel}: ${fmtValue(prev[i] as number)}`] : []),
+  ];
+  const hotPt = pts.find((p) => p.i === hot);
+  const tipLeft = hotPt ? ((hotPt.i + 0.5) / count) * 100 : 0;
+  const tipTop = hotPt ? Math.max(hotPt.v, prev[hotPt.i] ?? 0) : 0;
+  const step = count > 18 ? 4 : count > 12 ? 3 : count > 8 ? 2 : 1;
+  const xLabels = labels.map((text, i) => ({ at: (i + 0.5) / count, text, i })).filter((l) => l.i % step === 0);
   return (
     <Frame
       top={top}
       ticks={ticks}
       unit={unit}
+      geo={{ now, labels: xLabels }}
       bars={
         <>
-          {format === 'track' && hoursShown.map((h) => <Bar key={`t${h}`} h={h} from={0} value={top} top={top} cls="track net__bar--flat" title="" />)}
-          {isBars &&
-            pts.map((p) =>
-              format === 'stacked' && stages ? (
-                stages.map((s, i) => <Bar key={`${p.h}${s.cls}`} h={p.h} from={stackFrom(p.h, i)} value={s.values[p.h] ?? 0} top={top} cls={`${s.cls} net__bar--flat${dim(p.h)}`} title="" />)
-              ) : (
-                <Bar key={p.h} h={p.h} from={0} value={p.v} top={top} cls={`${format === 'track' ? 'actual' : 'actual'} net__bar--flat${dim(p.h)}`} title="" />
-              ),
-            )}
-          {!isBars && hotPt && <span className="net__guide" style={{ left: `${tipLeft}%` }} />}
-          {format === 'markers' && pts.map((p) => <span key={p.h} className={`net__dot${dim(p.h)}`} style={{ left: `${((p.h - FIRST + 0.5) / COUNT) * 100}%`, bottom: `${(p.v / top) * 100}%` }} />)}
-          {format === 'area' && hotPt && <span className="net__dot is-hot" style={{ left: `${tipLeft}%`, bottom: `${(hotPt.v / top) * 100}%` }} />}
-          {format === 'step' && hotPt && <span className="net__dot net__dot--warn is-hot" style={{ left: `${tipLeft}%`, bottom: `${(hotPt.v / top) * 100}%` }} />}
+          {format === 'track' && values.map((_, i) => bar(i, 0, top, 'track net__bar--flat', `t${i}`))}
+          {pts.map((p) =>
+            format === 'stacked' && stages
+              ? stages.map((s, k) => bar(p.i, stackFrom(p.i, k), s.values[p.i] ?? 0, `${s.cls} net__bar--flat${dim(p.i)}`, `${p.i}${s.cls}`))
+              : bar(p.i, 0, p.v, `actual net__bar--flat${dim(p.i)}`, `b${p.i}`),
+          )}
+          {hotPt && <span className="net__guide" style={{ left: `${tipLeft}%` }} />}
           {pts.map((p) => (
             <span
-              key={`hit${p.h}`}
+              key={`hit${p.i}`}
               className="net__hit"
               tabIndex={0}
               role="img"
-              aria-label={tipLines(p.h, p.v).join(', ')}
-              style={{ left: `${((p.h - FIRST) / COUNT) * 100}%`, width: `${100 / COUNT}%` }}
-              onMouseEnter={() => setHot(p.h)}
+              aria-label={tipLines(p.i, p.v).join(', ')}
+              style={{ left: `${(p.i / count) * 100}%`, width: `${100 / count}%` }}
+              onMouseEnter={() => setHot(p.i)}
               onMouseLeave={() => setHot(null)}
-              onFocus={() => setHot(p.h)}
+              onFocus={() => setHot(p.i)}
               onBlur={() => setHot(null)}
             />
           ))}
           {hotPt && (
-            <span className={`net__tip${tipLeft > 70 ? ' net__tip--end' : ''}`} style={{ left: `${tipLeft}%`, bottom: `calc(${Math.min(100, ((stages ? stackFrom(hotPt.h, stages.length) : hotPt.v) / top) * 100)}% + 8px)` }}>
-              {tipH.map((l, i) => (
-                <span key={i}>{l}</span>
+            <span className={`net__tip${tipLeft > 70 ? ' net__tip--end' : tipLeft < 15 ? ' net__tip--start' : ''}`} style={{ left: `${tipLeft}%`, bottom: `calc(${Math.min(100, (tipTop / top) * 100)}% + 8px)` }}>
+              {tipLines(hotPt.i, hotPt.v).map((l, k) => (
+                <span key={k}>{l}</span>
               ))}
             </span>
           )}
         </>
       }
-      legend={stages ? stages.map((s) => ({ cls: s.cls, text: s.name })) : [{ cls: format === 'step' ? 'warn' : 'actual', text: label }]}
+      legend={[...(stages ? stages.map((s) => ({ cls: s.cls, text: s.name })) : [{ cls: 'actual', text: label }]), { cls: 'forecast', text: prevLabel }]}
     >
-      {areaD && <path className={`net__area${format === 'step' ? ' net__area--warn' : ''}`} d={areaD} />}
-      {(format === 'area' || format === 'step' || format === 'markers') && <path className={`net__line${format === 'step' ? ' net__line--warn' : ''}`} d={line} />}
-      {format === 'markers' && pts.length > 0 && <line className="net__base" x1="0" x2={W} y1={H - (mean / top) * H} y2={H - (mean / top) * H} />}
+      {line && <path className="net__forecast" d={line} />}
     </Frame>
   );
 }

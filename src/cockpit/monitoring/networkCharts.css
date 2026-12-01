@@ -31,3 +31,4 @@
 .net__tip { position: absolute; z-index: 5; display: flex; flex-direction: column; gap: 2px; transform: translateX(-50%); padding: var(--cp-spacing-xsmall) var(--cp-spacing-small); border-radius: var(--cp-border-radius-medium); background: var(--cp-text-color-primary); color: var(--cp-base-color-flat); font-size: var(--cp-font-size-xsmall); line-height: 1.4; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
 .net__tip > span:first-child { font-weight: var(--cp-font-weight-bold); }
 .net__tip--end { transform: translateX(-85%); }
+.net__tip--start { transform: translateX(-15%); }
