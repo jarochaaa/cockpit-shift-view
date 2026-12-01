@@ -1,0 +1,16 @@
+assets/index-C_eXpJKP.css
+  h_f907bdff3235dc 1
+index.html
+  h_f907bdff3235dc 12-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d2b28907e0a0c706c8fccec1a48edcb121d96f81",
+  "prompts": {},
+  "humans": {
+    "h_f907bdff3235dc": {
+      "author": "Javier Arocha <arocha.grafico@gmail.com>"
+    }
+  }
+}
