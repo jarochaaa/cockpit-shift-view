@@ -1,0 +1,16 @@
+assets/index-CIQqAXjX.js
+  h_f907bdff3235dc 9-10
+index.html
+  h_f907bdff3235dc 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b42dd2edb7df72c431fa83eb03e8f67bcd7a0f56",
+  "prompts": {},
+  "humans": {
+    "h_f907bdff3235dc": {
+      "author": "Javier Arocha <arocha.grafico@gmail.com>"
+    }
+  }
+}
