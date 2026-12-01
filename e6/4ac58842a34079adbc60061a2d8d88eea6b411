@@ -1,0 +1,23 @@
+src/cockpit/monitoring/mvp.css
+  s_5aa85af76a47b0::t_5ff41a92e934b7 74
+  s_5aa85af76a47b0::t_3c31eac4cc67fa 22,57-59,61,63,65,70
+  s_5aa85af76a47b0::t_2ce63c40939a7f 62,64,71-73
+  s_5aa85af76a47b0::t_cc57487e1c6630 60
+  s_5aa85af76a47b0::t_a6278d9062a671 66-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e64ac58842a34079adbc60061a2d8d88eea6b411",
+  "prompts": {},
+  "sessions": {
+    "s_5aa85af76a47b0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e22952d0-3d5d-435d-a457-9d9b70fe22ab",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Javier Arocha <arocha.grafico@gmail.com>"
+    }
+  }
+}
