@@ -1,0 +1,16 @@
+assets/index-Dhsu_uYp.css
+  h_f907bdff3235dc 1
+index.html
+  h_f907bdff3235dc 12-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "0c5980d4694c95cd32315a47069f2961bf07f1d5",
+  "prompts": {},
+  "humans": {
+    "h_f907bdff3235dc": {
+      "author": "Javier Arocha <arocha.grafico@gmail.com>"
+    }
+  }
+}
