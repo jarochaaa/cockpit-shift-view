@@ -1633,3 +1633,13 @@
 .msm-main .msm-strip .v2-stats > .v2-stat { flex: none; min-width: 0; }
 @container cockpit (max-width: 1640px) { .msm-main .msm-strip .v2-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @container cockpit (max-width: 760px) { .msm-main .msm-strip .v2-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Stores cards view: data points in 3 columns on the first two rows, then 2 columns, so the card is shorter (phones keep 2 columns) */
+.msm-table-wrap[data-view='cards'] .msm-row { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.msm-table-wrap[data-view='cards'] .msm-row > td[data-label]:not(:first-child):not(.msm-cell--wide):not(.msm-cell-action):not(.msm-cell-vs) { grid-column: span 3; }
+.msm-table-wrap[data-view='cards'] .msm-row > td[data-label]:not(:first-child):not(.msm-cell--wide):not(.msm-cell-action):not(.msm-cell-vs):nth-child(-n+7) { grid-column: span 2; }
+.cockpit--v2[data-mobile] .msm-table-wrap[data-view='cards'] .msm-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cockpit--v2[data-mobile] .msm-table-wrap[data-view='cards'] .msm-row > td[data-label]:not(:first-child):not(.msm-cell--wide):not(.msm-cell-action):not(.msm-cell-vs) { grid-column: span 1; }
+/* In the 3-column rows the label wraps instead of being cut */
+.msm-table-wrap[data-view='cards'] .msm-row > td[data-label]:not(:first-child):not(.msm-cell--wide):not(.msm-cell-action):not(.msm-cell-vs):nth-child(-n+7) { padding-inline: var(--cp-spacing-small); }
+.msm-table-wrap[data-view='cards'] .msm-row > td[data-label]:not(:first-child):not(.msm-cell--wide):not(.msm-cell-action):not(.msm-cell-vs):nth-child(-n+7)::before { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; min-height: 2.5em; }
