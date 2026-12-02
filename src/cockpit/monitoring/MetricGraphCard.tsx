@@ -32,10 +32,12 @@ export function MvpTime({ value, onChange }: { value: MvpWin; onChange: (w: MvpW
  * Metric graph: one metric (dropdown) over its own time filter, as bars with the previous period as a dashed line on top.
  * Used by the MVP Overview and the End Vision Overview.
  */
-export function MetricGraphCard({ scoped, day, info }: { scoped: StoreRow[]; day: NetworkDay; info: (k: string) => ReactNode }) {
+export function MetricGraphCard({ scoped, day, info, win, onWin }: { scoped: StoreRow[]; day: NetworkDay; info: (k: string) => ReactNode; win?: MvpWin; onWin?: (w: MvpWin) => void }) {
   const { t, i18n } = useTranslation();
   const [graph, setGraph] = useState<MvpGraphKey>('successful');
-  const [graphWin, setGraphWin] = useState<MvpWin>('today');
+  const [ownWin, setOwnWin] = useState<MvpWin>('today');
+  const graphWin = win ?? ownWin;
+  const setGraphWin = onWin ?? setOwnWin;
   const min = (v: number) => t('msm.min', { v: v.toFixed(1) });
   const g = mvpGraph(graph, scoped, day, graphWin);
   const FORMAT: Record<MvpGraphKey, MvpFormat> = { successful: 'columns', prep: 'stacked', dispatch: 'columns', putaway: 'columns', utr: 'columns', pfr: 'track' };

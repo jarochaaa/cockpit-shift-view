@@ -129,7 +129,7 @@ export default function App() {
             </div>
             <div className="side">
               <div className="view-tag">
-                View <b>{code}</b>
+                View <b>{code}</b> · <b>{tier === 'mvp' ? 'MVP' : 'End Vision'}</b>
               </div>
               <div className="proto-grid" role="group" aria-label="Prototype controls">
                 <button type="button" className="version-switch" onClick={() => setIaOpen(true)}>

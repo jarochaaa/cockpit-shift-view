@@ -73,3 +73,32 @@
 .msm-mvp-tile { transition: background-color 0.12s ease; }
 .msm-tile { transition: background-color 0.12s ease; }
 .msm-main .msm-strip .v2-stats > .msm-tile:hover, .msm-main .msm-grid > .msm-tile:hover, .msm-main .msm-strip .v2-stats > .msm-tile:focus-within, .msm-main .msm-grid > .msm-tile:focus-within { background-color: var(--cp-base-color-lowest); }
+
+/* Version tag next to the Overview title */
+.msm-tier { margin-inline-start: var(--cp-spacing-medium); vertical-align: middle; }
+
+/* Stores list: the 4 live columns are set apart from the columns that follow the time filter (a divider, a green dot on the live column titles, titles aligned to the top) */
+[data-view='list'] .msm-table[data-live='4'] :is(th, td):nth-child(6) { border-inline-start: 1px solid var(--cp-border-color-high); }
+
+/* DoD / WoW: green when the change is good, red when it is bad (for some metrics a drop is good) */
+.msm-mvp-d--good b { color: var(--cp-text-color-success); }
+.msm-mvp-d--bad b { color: var(--cp-text-color-danger); }
+.msm-mvp-d--good b svg, .msm-mvp-d--bad b svg { opacity: 1; }
+
+/* Previous period: a solid line */
+.net__prevline { fill: none; stroke: var(--cp-chart-color-neutral-high); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.net__sw--prev { height: 2px; border-radius: 1px; background: var(--cp-chart-color-neutral-high); }
+
+/* Live dot pulses (it is not "Live" if it is still); respects reduced motion */
+.msm-liveDot { position: relative; }
+.msm-liveDot::after { content: ''; position: absolute; inset: 0; margin: auto; width: 100%; height: 100%; border-radius: 50%; background: var(--cp-feedback-color-success-high); opacity: 0; animation: msm-livepulse 1.8s ease-out infinite; pointer-events: none; }
+@keyframes msm-livepulse { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(2.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .msm-liveDot::after { animation: none; } }
+
+.msm-table[data-live] thead th { vertical-align: top; }
+.msm-th__live { display: inline-block; width: 8px; height: 8px; margin-inline-end: var(--cp-spacing-xsmall); border-radius: 50%; background: var(--cp-feedback-color-success-high); vertical-align: middle; }
+
+/* DoD / WoW switch: tooltip below the button, wrapping, so the copy can explain what it does */
+.msm-cmptip { position: relative; }
+.msm-cmptip::after { content: attr(data-tip); position: absolute; inset-inline-end: 0; top: calc(100% + var(--cp-spacing-small)); z-index: 60; width: 240px; padding: var(--cp-spacing-small) var(--cp-spacing-medium); border-radius: var(--cp-border-radius-medium); background: var(--cp-text-color-primary); color: var(--cp-base-color-flat); font-size: var(--cp-font-size-xsmall); font-weight: var(--cp-font-weight-medium); line-height: 1.4; text-align: start; white-space: normal; opacity: 0; pointer-events: none; transition: opacity 0.12s; }
+.msm-cmptip:hover::after, .msm-cmptip:focus-visible::after { opacity: 1; }

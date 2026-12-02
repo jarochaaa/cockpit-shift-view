@@ -225,7 +225,6 @@ export function MvpSeriesChart({
     labels[i],
     `${label}: ${fmtValue(v)}`,
     ...(stages ? stages.map((s) => `${s.name}: ${fmtValue(s.values[i] ?? 0)}`) : []),
-    ...(prev[i] != null ? [`${prevLabel}: ${fmtValue(prev[i] as number)}`] : []),
   ];
   const hotPt = pts.find((p) => p.i === hot);
   const tipLeft = hotPt ? ((hotPt.i + 0.5) / count) * 100 : 0;
@@ -270,9 +269,9 @@ export function MvpSeriesChart({
           )}
         </>
       }
-      legend={[...(stages ? stages.map((s) => ({ cls: s.cls, text: s.name })) : [{ cls: 'actual', text: label }]), { cls: 'forecast', text: prevLabel }]}
+      legend={[...(stages ? stages.map((s) => ({ cls: s.cls, text: s.name })) : [{ cls: 'actual', text: label }]), { cls: 'prev', text: prevLabel }]}
     >
-      {line && <path className="net__forecast" d={line} />}
+      {line && <path className="net__prevline" d={line} />}
     </Frame>
   );
 }

@@ -1,8 +1,8 @@
-import { useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Indicator } from '../../cape/Indicator';
 import { CapeIcon } from '../legacy/icons';
+import { Sparkline } from './Charts';
 import { mvpCompare, mvpLive, mvpMetrics } from '../../domain/mvp';
 import type { MvpWin } from '../../domain/mvp';
 import type { NetworkDay } from '../../domain/network';
@@ -14,6 +14,8 @@ import './mvpStrings';
 import './mvp.css';
 
 const n0 = (v: number) => Math.round(v).toLocaleString('en-US');
+/** Metrics where a drop is the good direction. */
+const LOWER_IS_BETTER = new Set(['late', 'prep', 'pfr', 'fail', 'issues']);
 const signed = (d: number) => `${d > 0 ? '+' : d < 0 ? '−' : ''}${Math.abs(d).toFixed(1)}%`;
 
 interface TileProps {
@@ -26,6 +28,8 @@ interface TileProps {
   /** Breakdown shown on hover and keyboard focus of the value. */
   hover?: { title: string; rows: [string, string][]; foot?: string };
   win: MvpWin;
+  /** Live tiles show the last 12 hours as a line. */
+  spark?: boolean;
 }
 
 /**
@@ -33,9 +37,8 @@ interface TileProps {
  * Key metrics and the graph each have their own time filter (the stores list, passed as children, has its own too).
  * Comparisons (today vs yesterday, this week vs last week) only show while the filter is on Today.
  */
-export function MvpOverview({ scoped, day, info, mobile, children }: { scoped: StoreRow[]; day: NetworkDay; info: (k: string) => ReactNode; mobile: boolean; children?: ReactNode }) {
+export function MvpOverview({ scoped, day, info, mobile, win, onWin, cmp, children }: { scoped: StoreRow[]; day: NetworkDay; info: (k: string) => ReactNode; mobile: boolean; win: MvpWin; onWin: (w: MvpWin) => void; cmp: boolean; children?: ReactNode }) {
   const { t } = useTranslation();
-  const [win, setWin] = useState<MvpWin>('today');
   const live = mvpLive(scoped);
   const M = mvpMetrics(scoped, day, win);
   const min = (v: number) => t('msm.min', { v: v.toFixed(1) });
@@ -45,8 +48,9 @@ export function MvpOverview({ scoped, day, info, mobile, children }: { scoped: S
 
   const deltas = (key: string, w: MvpWin) => {
     const c = mvpCompare(key, w);
+    const good = (d: number) => (d === 0 ? 'flat' : (d < 0) === LOWER_IS_BETTER.has(key) ? 'good' : 'bad');
     const row = (d: number, label: string, tip: string) => (
-      <span className="msm-mvp-d" tabIndex={0} data-tip={tip} aria-label={`${tip}: ${signed(d)}`}>
+      <span className={`msm-mvp-d msm-mvp-d--${good(d)}`} tabIndex={0} data-tip={tip} aria-label={`${tip}: ${signed(d)}`}>
         <b>
           {d !== 0 && <CapeIcon name={d > 0 ? 'arrowUp' : 'arrowDown'} size={12} />}
           {signed(d)}
@@ -62,8 +66,8 @@ export function MvpOverview({ scoped, day, info, mobile, children }: { scoped: S
     );
   };
 
-  const tile = ({ id, label, info: i, value, notes, hover, win: w }: TileProps) => (
-    <div className={`v2-stat msm-tile msm-mvp-tile${w === 'today' ? '' : ' msm-mvp-tile--nocmp'}`} key={id} data-mvp={id}>
+  const tile = ({ id, label, info: i, value, notes, hover, win: w, spark }: TileProps) => (
+    <div className={`v2-stat msm-tile msm-mvp-tile${w === 'today' && cmp ? '' : ' msm-mvp-tile--nocmp'}`} key={id} data-mvp={id}>
       <div className="msm-tile__row">
         <div className={`msm-tile__text${hover ? ' msm-mvp-hov' : ''}`} tabIndex={hover ? 0 : undefined} aria-label={hover ? `${label}: ${value}. ${hover.title}: ${hover.rows.map((r) => `${r[0]} ${r[1]}`).join(', ')}` : undefined}>
           <span className="v2-stat__value">{value}</span>
@@ -88,12 +92,13 @@ export function MvpOverview({ scoped, day, info, mobile, children }: { scoped: S
             </span>
           )}
         </div>
+        {spark && <Sparkline seed={`mvp-${id}`} trend="flat" tone="calm" />}
       </div>
-      {w === 'today' && deltas(id, w)}
+      {w === 'today' && cmp && deltas(id, w)}
     </div>
   );
 
-  const liveTile = (id: string, label: string, infoKey: string, value: string, notes: string[]) => tile({ id, label, info: info(infoKey), value, notes, win: 'today' });
+  const liveTile = (id: string, label: string, infoKey: string, value: string, notes: string[]) => tile({ id, label, info: info(infoKey), value, notes, win: 'today', spark: true });
 
   return (
     <div className="msm-main">
@@ -110,7 +115,7 @@ export function MvpOverview({ scoped, day, info, mobile, children }: { scoped: S
       <div className="msm-mvp-pair">
       <section className="msm-card msm-card--hd msm-card--mvp">
         <CardHead title={<>{t('msm.mvp.keyTitle')}</>} meta={mobile ? undefined : t('msm.mvp.keyMeta', { n: n0(M.orders), win: winLabel })} metaTip={t('msm.weightedW', { n: n0(M.orders), win: winLabel })}>
-          <MvpTime value={win} onChange={setWin} />
+          <MvpTime value={win} onChange={onWin} />
         </CardHead>
         <div className="msm-grid">
           {tile({ id: 'successful', label: t('msm.mvp.successful'), info: info('mvpSuccessful'), value: n0(M.successful), notes: [t('msm.mvp.units', { n: n0(M.units) }), t('msm.mvp.perPicker', { v: M.perPicker.toFixed(1) })], win })}
@@ -139,7 +144,7 @@ export function MvpOverview({ scoped, day, info, mobile, children }: { scoped: S
           {tile({ id: 'basket', label: t('msm.mvp.basket'), info: info('mvpBasket'), value: M.basket.toFixed(1), notes: [t('msm.mvp.basketNote')], win })}
         </div>
       </section>
-      <MetricGraphCard scoped={scoped} day={day} info={info} />
+      <MetricGraphCard scoped={scoped} day={day} info={info} win={win} onWin={onWin} />
 
       </div>
       {children}

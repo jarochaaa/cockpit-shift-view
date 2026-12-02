@@ -251,6 +251,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
   const [win, setWin] = useState<Win>('1h');
   // MVP time filter of the stores list (Today, Yesterday, 24 / 12 / 6 hours, last hour, this week); the End Vision keeps its own windows above.
   const [mvpWin, setMvpWin] = useState<MvpWin>('today');
+  const [mvpCmp, setMvpCmp] = useState(true);
   // End Vision: time filter of the stores list; Last hour is the current behaviour.
   const [vWin, setVWin] = useState<MvpWin>('1h');
   // History range of Country performance: when set it replaces the time window (they are two groups of one choice).
@@ -712,7 +713,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
               )}
               {mobile && <div className="msm-toolbar--m">{filterBar}</div>}
               <div className="msm-table-wrap pd-table-scroll" data-view={view} ref={wrapRef} style={holdH ? { minHeight: holdH } : undefined}>
-                <table className="msm-table">
+                <table className="msm-table" data-live={mvp ? MVP_LIVE_COLS.length : undefined}>
                   <thead>
                     <tr>
                       <th aria-sort={ariaSort('name')}>
@@ -723,6 +724,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
                       {cols.map((k) => (
                         <th key={k} aria-sort={ariaSort(k)}>
                           <span className="msm-th">
+                            {mvp && MVP_LIVE_COLS.includes(k) && <i className="msm-th__live" title={t('msm.liveNote', { every: t('msm.liveEvery') })} />}
                             {sortBtn(k, `${labelOf(k)}${MIN_COLS.includes(k) || METRIC[k]?.unit === 'min' ? ` (${unit})` : ''}`)} <Info k={mvp ? MVP_INFO[k] : k} />
                           </span>
                         </th>
@@ -749,7 +751,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
                           <td>
                             <span className="msm-store">
                               <span className="msm-store__name">
-                                <span className={`msm-dot-status msm-dot-status--${STATUS_TONE[statusOf(s)]}`} title={t(`msm.status.${statusOf(s)}`)} />
+                                {!mvp && <span className={`msm-dot-status msm-dot-status--${STATUS_TONE[statusOf(s)]}`} title={t(`msm.status.${statusOf(s)}`)} />}
                                 <b>{s.name}</b>
                                 {s.age > 0 && !mvp && (
                                   <Tag size="small" status={cell(s, 'age') === 'high' ? 'error' : cell(s, 'age') === 'mild' ? 'warning' : 'neutral'} title={t('msm.daysLong', { n: s.age })}>
@@ -917,7 +919,12 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
     <RationalesOn.Provider value={rationales}>
       <div className="msm">
         <header className="v2-page-header">
-          <h1 className="v2-page-header__title">{t('msm.title')}</h1>
+          <h1 className="v2-page-header__title">
+            {t('msm.title')}
+            <Tag status={mvp ? 'info' : 'neutral'} className="msm-tier">
+              {mvp ? 'MVP' : 'End Vision'}
+            </Tag>
+          </h1>
           <div className="v2-page-header__actions">
             <span className="msm-fresh">{t('msm.updatedAt', { t: upd })}</span>
             <StoresLive stores={scoped} short={mobile} />
@@ -925,6 +932,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
             <Button variant="secondary" status="inverse" size="medium" className="v2-pill v2-help" aria-label={t('v2.help')} startIcon={<img src={helpCircle} alt="" />}>
               {t('v2.help')}
             </Button>
+            {mvp && <Button variant="secondary" status="inverse" size="medium" className={`v2-pill v2-pill--icon msm-cmptip${mvpCmp ? ' is-on' : ''}`} aria-label={t('msm.mvp.cmpToggle')} data-tip={t(mvpCmp ? 'msm.mvp.cmpTipOn' : 'msm.mvp.cmpTipOff')} aria-pressed={mvpCmp} onClick={() => setMvpCmp(!mvpCmp)} startIcon={<CapeIcon name="trending" size={24} />} />}
             {!mvp && <Button variant="secondary" status="inverse" size="medium" className={`v2-pill v2-pill--icon${targetsOpen ? ' is-on' : ''}`} aria-label={t('msm.targets.button')} title={t('msm.targets.button')} aria-haspopup="dialog" onClick={() => setTargetsOpen(true)} startIcon={<CapeIcon name="target" size={24} />} />}
             {!mvp && <Button variant="secondary" status="inverse" size="medium" className={`v2-pill v2-pill--icon${filtersOpen ? ' is-on' : ''}`} aria-label={t('msm.filters.title')} aria-pressed={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)} startIcon={<CapeIcon name="filter" size={24} />} />}
             {!mobile && <Button variant="secondary" status="inverse" size="medium" className="v2-pill v2-pill--icon" aria-label={t('v2.notifications')} startIcon={<img src={notifications} alt="" />} />}
@@ -976,7 +984,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
 
         {mvp ? (
           <div className="msm-layout msm-layout--solo">
-            <MvpOverview scoped={scoped} day={day} mobile={mobile} info={(k) => <Info k={k} />}>
+            <MvpOverview scoped={scoped} day={day} mobile={mobile} win={mvpWin} onWin={setMvpWin} cmp={mvpCmp} info={(k) => <Info k={k} />}>
               {storesCard}
             </MvpOverview>
           </div>

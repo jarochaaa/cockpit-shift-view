@@ -5,6 +5,9 @@ import i18n from '../../i18n';
 const en = {
   mvp: {
     time: 'Time',
+    cmpToggle: 'DoD / WoW comparisons',
+    cmpTipOn: 'Comparisons are on: every metric shows its change vs yesterday (DoD) and vs last week (WoW). Click to hide them.',
+    cmpTipOff: 'Comparisons are off. Click to show how every metric changed vs yesterday (DoD) and vs last week (WoW).',
     timeOpt: { today: 'Today', yday: 'Yesterday', '24h': '24 hours', '12h': '12 hours', '6h': '6 hours', '1h': 'Last hour', week: 'This week' },
     liveMeta: 'Updated every 5 min',
     keyTitle: 'Key metrics',
@@ -80,6 +83,9 @@ const en = {
 const es = {
   mvp: {
     time: 'Periodo',
+    cmpToggle: 'Comparaciones DoD / WoW',
+    cmpTipOn: 'Comparaciones activadas: cada métrica muestra su cambio vs ayer (DoD) y vs la semana pasada (WoW). Haz clic para ocultarlas.',
+    cmpTipOff: 'Comparaciones desactivadas. Haz clic para ver cómo cambió cada métrica vs ayer (DoD) y vs la semana pasada (WoW).',
     timeOpt: { today: 'Hoy', yday: 'Ayer', '24h': '24 horas', '12h': '12 horas', '6h': '6 horas', '1h': 'Última hora', week: 'Esta semana' },
     liveMeta: 'Actualizado cada 5 min',
     keyTitle: 'Métricas clave',
@@ -155,6 +161,9 @@ const es = {
 const ar = {
   mvp: {
     time: 'الفترة',
+    cmpToggle: 'مقارنات DoD / WoW',
+    cmpTipOn: 'المقارنات مفعّلة: يعرض كل مقياس تغيّره مقارنة بالأمس (DoD) وبالأسبوع الماضي (WoW). انقر لإخفائها.',
+    cmpTipOff: 'المقارنات متوقفة. انقر لعرض تغيّر كل مقياس مقارنة بالأمس (DoD) وبالأسبوع الماضي (WoW).',
     timeOpt: { today: 'اليوم', yday: 'أمس', '24h': '24 ساعة', '12h': '12 ساعة', '6h': '6 ساعات', '1h': 'آخر ساعة', week: 'هذا الأسبوع' },
     liveMeta: 'يتم التحديث كل 5 دقائق',
     keyTitle: 'المؤشرات الرئيسية',
