@@ -668,13 +668,24 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
   useLayoutEffect(() => {
     const wrap = wrapRef.current;
     if (!wrap || mobile) return;
+    // Switching back needs a margin (a vertical scrollbar can appear or vanish with the layout and change the width by itself),
+    // and a safety latch: if it flips more than 4 times in a second it stays where it is, so it can never loop.
+    const MARGIN = 64;
+    let flips: number[] = [];
+    const flip = (to: boolean) => {
+      const now = Date.now();
+      flips = flips.filter((x) => now - x < 1000);
+      if (flips.length >= 4) return;
+      flips.push(now);
+      setAutoCards(to);
+    };
     const check = () => {
       if (wrap.dataset.view === 'list') {
         if (wrap.scrollWidth > wrap.clientWidth + 1) {
           neededW.current = wrap.scrollWidth;
-          setAutoCards(true);
+          flip(true);
         }
-      } else if (neededW.current && wrap.clientWidth >= neededW.current) setAutoCards(false);
+      } else if (neededW.current && wrap.clientWidth >= neededW.current + MARGIN) flip(false);
     };
     check();
     const ro = new ResizeObserver(check);
