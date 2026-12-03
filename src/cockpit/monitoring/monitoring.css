@@ -1606,7 +1606,7 @@
 .msm-ctxedit__more { margin: var(--cp-spacing-small); }
 
 /* The list view needs about 1070 px: below that the table scrolls inside its card instead of widening the page */
-@container cockpit (max-width: 1720px) { .msm-card .msm-table-wrap:not([data-view='cards']) { overflow-x: auto !important; } }
+/* The list never scrolls sideways: when it does not fit, the stores switch to the cards view (see Monitoring.tsx), so the table titles can stay sticky */
 
 /* Dark mode: Cape has no light branded text token, so selected / accent text on dark surfaces uses the primary text colour */
 .cockpit[data-theme='cape-dark-b2b'] .net__tag,

@@ -1,6 +1,6 @@
-import { Fragment, createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Children, Fragment, cloneElement, createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { IconButton } from '../../cape/IconButton';
-import type { CSSProperties, Dispatch } from 'react';
+import type { CSSProperties, Dispatch, ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Avatar } from '../../cape/Avatar';
@@ -588,7 +588,10 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
   const statusRef = useRef<HTMLDivElement>(null);
   const headRef = useRef<HTMLDivElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [view, setView] = useState<'list' | 'cards'>('list');
+  const [userView, setView] = useState<'list' | 'cards'>('list');
+  const [autoCards, setAutoCards] = useState(false);
+  const neededW = useRef(0);
+  const view = autoCards && !mobile ? 'cards' : userView;
   const wrapRef = useRef<HTMLDivElement>(null);
   // Filtering shortens the list; hold the table's height so the page does not shrink and throw the scroll back up.
   const [holdH, setHoldH] = useState(0);
@@ -661,6 +664,39 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
     return () => ro.disconnect();
   }, [mobile]);
 
+  // The list needs a minimum width. When the card is narrower, the stores switch to the cards view on their own (no sideways scroll), and back when there is room.
+  useLayoutEffect(() => {
+    const wrap = wrapRef.current;
+    if (!wrap || mobile) return;
+    const check = () => {
+      if (wrap.dataset.view === 'list') {
+        if (wrap.scrollWidth > wrap.clientWidth + 1) {
+          neededW.current = wrap.scrollWidth;
+          setAutoCards(true);
+        }
+      } else if (neededW.current && wrap.clientWidth >= neededW.current) setAutoCards(false);
+    };
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(wrap);
+    return () => ro.disconnect();
+  }, [mobile, userView, rows.length, mvp, winOn]);
+
+  // Cards view: each data point carries the green dot (live data) and the "i" (web only) inside its box
+  const cellMeta = (k: string, td: ReactElement<{ children?: ReactNode }>) => {
+    if (view !== 'cards' && !mobile) return td;
+    const live = mvp && MVP_LIVE_COLS.includes(k);
+    return cloneElement(
+      td,
+      undefined,
+      <span className="msm-cell__meta" key="meta" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
+        {live && <i className="msm-th__live" tabIndex={0} data-tip={t('msm.mvp.liveDataTip', { t: upd })} aria-label={t('msm.mvp.liveDataTip', { t: upd })} />}
+        {!mobile && <Info k={mvp ? MVP_INFO[k] : k} />}
+      </span>,
+      ...Children.toArray(td.props.children),
+    );
+  };
+
   const storesCard = (
             <section className="msm-card msm-card--hd">
               <CardHead
@@ -681,7 +717,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
                 <MvpTime value={sw} onChange={mvp ? setMvpWin : setVWin} />
                 {!mobile && (
                   <span className="msm-viewtoggle" role="group" aria-label={t('msm.ranking')}>
-                    <IconButton className="msm-edit" data-tip={t('msm.viewList')} aria-label={t('msm.viewList')} aria-pressed={view === 'list'} onClick={() => (hold(), setView('list'))}>
+                    <IconButton className="msm-edit" data-tip={t('msm.viewList')} aria-label={t('msm.viewList')} aria-pressed={view === 'list'} disabled={autoCards && !mobile} onClick={() => (hold(), setView('list'))}>
                       <CapeIcon name="list" size={20} />
                     </IconButton>
                     <IconButton className="msm-edit" data-tip={t('msm.viewCards')} aria-label={t('msm.viewCards')} aria-pressed={view === 'cards'} onClick={() => (hold(), setView('cards'))}>
@@ -723,15 +759,25 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
                       </th>
                       {cols.map((k) => (
                         <th key={k} aria-sort={ariaSort(k)}>
-                          <span className="msm-th">
-                            {mvp && MVP_LIVE_COLS.includes(k) && <i className="msm-th__live" title={t('msm.liveNote', { every: t('msm.liveEvery') })} />}
-                            {sortBtn(k, `${labelOf(k)}${MIN_COLS.includes(k) || METRIC[k]?.unit === 'min' ? ` (${unit})` : ''}`)} <Info k={mvp ? MVP_INFO[k] : k} />
+                          <span className="msm-th msm-th--lead">
+                            <span className="msm-th__lead">
+                              {mvp && MVP_LIVE_COLS.includes(k) && (
+                                <span className="msm-th__dotbox">
+                                  <i className="msm-th__live" tabIndex={0} data-tip={t('msm.mvp.liveDataTip', { t: upd })} aria-label={t('msm.mvp.liveDataTip', { t: upd })} />
+                                </span>
+                              )}
+                              <Info k={mvp ? MVP_INFO[k] : k} />
+                            </span>
+                            {sortBtn(k, `${labelOf(k)}${MIN_COLS.includes(k) || METRIC[k]?.unit === 'min' ? ` (${unit})` : ''}`)}
                           </span>
                         </th>
                       ))}
                       {!mvp && <th aria-sort={ariaSort('vsyday')}>
-                        <span className="msm-th">
-                          {sortBtn('vsyday', t('msm.col.vsyday'))} <Info k="vsyday" />
+                        <span className="msm-th msm-th--lead">
+                          <span className="msm-th__lead">
+                            <Info k="vsyday" />
+                          </span>
+                          {sortBtn('vsyday', t('msm.col.vsyday'))}
                         </span>
                       </th>}
                     </tr>
@@ -769,7 +815,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
                               )}
                             </span>
                           </td>
-                          {cols.map((k, ci) => {
+                          {cols.map((k, ci) => cellMeta(k, ((k, ci) => {
                             const wide = `${ci === cols.length - 1 && cols.length % 2 === 1 ? ' msm-cell--wide' : ''}${ci === cols.length - 1 && cols.length % 3 === 1 ? ' msm-cell--wide3' : ''}`;
                             const sm = winOn && winCols.includes(k) ? SM.get(s.id) : undefined;
                             if (sm) {
@@ -895,7 +941,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
                                 {charts && !mvp && (k === 'late' || k === 'assign' || k === 'awt') && <Bullet value={k === 'late' ? s.late : k === 'assign' ? s.assign : s.awt} target={TARGET[k]} />}
                               </td>
                             );
-                          })}
+                          })(k, ci)))}
                           {!mvp && <td className="msm-cell-vs">{vsView(s)}</td>}
                         </tr>
                       );

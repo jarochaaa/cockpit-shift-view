@@ -5,6 +5,7 @@ import i18n from '../../i18n';
 const en = {
   mvp: {
     time: 'Time',
+    liveDataTip: 'Live data: Last update {{t}}',
     cmpToggle: 'DoD / WoW comparisons',
     cmpTipOn: 'Comparisons are on: every metric shows its change vs yesterday (DoD) and vs last week (WoW). Click to hide them.',
     cmpTipOff: 'Comparisons are off. Click to show how every metric changed vs yesterday (DoD) and vs last week (WoW).',
@@ -83,6 +84,7 @@ const en = {
 const es = {
   mvp: {
     time: 'Periodo',
+    liveDataTip: 'Datos en vivo: Última actualización {{t}}',
     cmpToggle: 'Comparaciones DoD / WoW',
     cmpTipOn: 'Comparaciones activadas: cada métrica muestra su cambio vs ayer (DoD) y vs la semana pasada (WoW). Haz clic para ocultarlas.',
     cmpTipOff: 'Comparaciones desactivadas. Haz clic para ver cómo cambió cada métrica vs ayer (DoD) y vs la semana pasada (WoW).',
@@ -161,6 +163,7 @@ const es = {
 const ar = {
   mvp: {
     time: 'الفترة',
+    liveDataTip: 'بيانات مباشرة: آخر تحديث {{t}}',
     cmpToggle: 'مقارنات DoD / WoW',
     cmpTipOn: 'المقارنات مفعّلة: يعرض كل مقياس تغيّره مقارنة بالأمس (DoD) وبالأسبوع الماضي (WoW). انقر لإخفائها.',
     cmpTipOff: 'المقارنات متوقفة. انقر لعرض تغيّر كل مقياس مقارنة بالأمس (DoD) وبالأسبوع الماضي (WoW).',

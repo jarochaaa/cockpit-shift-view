@@ -78,7 +78,7 @@
 .msm-tier { margin-inline-start: var(--cp-spacing-medium); vertical-align: middle; }
 
 /* Stores list: the 4 live columns are set apart from the columns that follow the time filter (a divider, a green dot on the live column titles, titles aligned to the top) */
-[data-view='list'] .msm-table[data-live='4'] :is(th, td):nth-child(6) { border-inline-start: 1px solid var(--cp-border-color-high); }
+[data-view='list'] .msm-table[data-live='4'] :is(th, td):nth-child(6) { border-inline-start: 1px solid var(--cp-border-color-normal); }
 
 /* DoD / WoW: green when the change is good, red when it is bad (for some metrics a drop is good) */
 .msm-mvp-d--good b { color: var(--cp-text-color-success); }
@@ -96,9 +96,45 @@
 @media (prefers-reduced-motion: reduce) { .msm-liveDot::after { animation: none; } }
 
 .msm-table[data-live] thead th { vertical-align: top; }
-.msm-th__live { display: inline-block; width: 8px; height: 8px; margin-inline-end: var(--cp-spacing-xsmall); border-radius: 50%; background: var(--cp-feedback-color-success-high); vertical-align: middle; }
+.msm-table .msm-th--lead { display: flex; align-items: flex-start; gap: var(--cp-spacing-xsmall); }
+/* Every title: the "i" sits left of it; on live columns the green dot goes above the "i", centred on the title's first line */
+.msm-th__lead { flex: none; display: flex; flex-direction: column; align-items: center; }
+.msm-th__dotbox { display: flex; align-items: center; justify-content: center; height: 1.3em; }
+.msm-table .msm-th--lead .msm-th__lead .msm-info { margin: 0; }
+.msm-th__live { position: relative; display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--cp-feedback-color-success-high); outline: none; cursor: help; }
+.msm-th__live::after { content: attr(data-tip); position: absolute; inset-inline-start: 0; top: calc(100% + var(--cp-spacing-small)); z-index: 60; width: max-content; max-width: 200px; padding: var(--cp-spacing-xsmall) var(--cp-spacing-small); border-radius: var(--cp-border-radius-medium); background: var(--cp-text-color-primary); color: var(--cp-base-color-flat); font-size: var(--cp-font-size-xsmall); font-weight: var(--cp-font-weight-medium); line-height: 1.4; white-space: normal; opacity: 0; pointer-events: none; transition: opacity 0.12s; }
+.msm-th__live:hover::after, .msm-th__live:focus-visible::after { opacity: 1; }
 
 /* DoD / WoW switch: tooltip below the button, wrapping, so the copy can explain what it does */
 .msm-cmptip { position: relative; }
 .msm-cmptip::after { content: attr(data-tip); position: absolute; inset-inline-end: 0; top: calc(100% + var(--cp-spacing-small)); z-index: 60; width: 240px; padding: var(--cp-spacing-small) var(--cp-spacing-medium); border-radius: var(--cp-border-radius-medium); background: var(--cp-text-color-primary); color: var(--cp-base-color-flat); font-size: var(--cp-font-size-xsmall); font-weight: var(--cp-font-weight-medium); line-height: 1.4; text-align: start; white-space: normal; opacity: 0; pointer-events: none; transition: opacity 0.12s; }
 .msm-cmptip:hover::after, .msm-cmptip:focus-visible::after { opacity: 1; }
+
+/* Cards view: value first, label under it, both black; the rest grey. The data points are a little bigger, the value leads. */
+.msm-table-wrap[data-view='cards'] .msm-row > td[data-label] { position: relative; display: flex; flex-direction: column; }
+.msm-table-wrap[data-view='cards'] .msm-row > td[data-label]::before { order: 2; margin-top: var(--cp-spacing-tiny); color: var(--cp-text-color-primary); }
+.msm-table-wrap[data-view='cards'] .msm-row > td[data-label] { font-size: var(--cp-font-size-large); font-weight: var(--cp-font-weight-bold); line-height: 1.2; color: var(--cp-text-color-primary); }
+.msm-table-wrap[data-view='cards'] .msm-row > td[data-label] .msm-two { order: 0; }
+.msm-table-wrap[data-view='cards'] .msm-row > td[data-label] .msm-two small, .msm-table-wrap[data-view='cards'] .msm-row > td[data-label] .msm-sub { order: 3; font-size: var(--cp-font-size-xsmall); font-weight: var(--cp-font-weight-regular); color: var(--cp-text-color-tertiary) !important; }
+.msm-table-wrap[data-view='cards'] .msm-row > td[data-label] .msm-two { display: contents; }
+.msm-cell__meta { display: none; }
+.msm-table-wrap[data-view='cards'] .msm-cell__meta { position: absolute; inset-block-start: var(--cp-spacing-xsmall); inset-inline-end: var(--cp-spacing-xsmall); display: inline-flex; align-items: center; gap: var(--cp-spacing-tiny); font-size: var(--cp-font-size-xsmall); font-weight: var(--cp-font-weight-regular); line-height: 1; }
+.msm-cell__meta .msm-th__live { flex: none; }
+.msm-cell__meta .msm-th__live::after { inset-inline-start: auto; inset-inline-end: 0; }
+/* Titles row seals against the header row above it, so scrolling rows never show through a seam */
+.msm-table thead th { box-shadow: 0 -2px 0 var(--cp-base-color-flat), 0 1px 0 var(--cp-border-color-normal); }
+.msm-table-wrap[data-view='cards'] .msm-row > td[data-label]:not(:first-child)::before { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; min-height: 0; font-weight: var(--cp-font-weight-regular); }
+
+/* Same on phones */
+.cockpit--v2[data-mobile] .msm-table-wrap .msm-row > td[data-label] { position: relative; display: flex; flex-direction: column; }
+.cockpit--v2[data-mobile] .msm-table-wrap .msm-row > td[data-label]::before { order: 2; margin-top: var(--cp-spacing-tiny); color: var(--cp-text-color-primary); }
+.cockpit--v2[data-mobile] .msm-table-wrap .msm-row > td[data-label] { font-size: var(--cp-font-size-large); font-weight: var(--cp-font-weight-bold); line-height: 1.2; color: var(--cp-text-color-primary); }
+.cockpit--v2[data-mobile] .msm-table-wrap .msm-row > td[data-label] .msm-two { order: 0; }
+.cockpit--v2[data-mobile] .msm-table-wrap .msm-row > td[data-label] .msm-two small, .cockpit--v2[data-mobile] .msm-table-wrap .msm-row > td[data-label] .msm-sub { order: 3; font-size: var(--cp-font-size-xsmall); font-weight: var(--cp-font-weight-regular); color: var(--cp-text-color-tertiary) !important; }
+.cockpit--v2[data-mobile] .msm-table-wrap .msm-row > td[data-label] .msm-two { display: contents; }
+.msm-cell__meta { display: none; }
+.cockpit--v2[data-mobile] .msm-table-wrap .msm-cell__meta { position: absolute; inset-block-start: var(--cp-spacing-xsmall); inset-inline-end: var(--cp-spacing-xsmall); display: inline-flex; align-items: center; gap: var(--cp-spacing-tiny); font-size: var(--cp-font-size-xsmall); font-weight: var(--cp-font-weight-regular); line-height: 1; }
+.msm-cell__meta .msm-th__live { flex: none; }
+.msm-cell__meta .msm-th__live::after { inset-inline-start: auto; inset-inline-end: 0; }
+
+.cockpit--v2[data-mobile] .msm-table-wrap .msm-row > td[data-label]:not(:first-child)::before { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; min-height: 0; font-weight: var(--cp-font-weight-regular); }
