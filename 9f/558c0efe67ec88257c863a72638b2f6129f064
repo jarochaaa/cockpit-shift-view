@@ -1,0 +1,39 @@
+src/cockpit/monitoring/mvp.css
+  s_5aa85af76a47b0::t_bb81221df7c7a2 76-78
+  s_5aa85af76a47b0::t_d45e0aa16c384d 79,81-96
+  s_5aa85af76a47b0::t_c709a740666c71 80,97-104
+src/cockpit/monitoring/NetworkCharts.tsx
+  s_5aa85af76a47b0::t_f7b2309e8c7e89 272,274
+src/cockpit/monitoring/Monitoring.tsx
+  s_5aa85af76a47b0::t_c709a740666c71 254,727,935
+  s_5aa85af76a47b0::t_d45e0aa16c384d 716
+  s_5aa85af76a47b0::t_f7b2309e8c7e89 754
+  s_5aa85af76a47b0::t_bb81221df7c7a2 922-923,925-927
+  s_5aa85af76a47b0::t_13fbf20ec99feb 924
+  s_5aa85af76a47b0::t_26124c6b0d9253 987
+src/cockpit/monitoring/MvpOverview.tsx
+  s_5aa85af76a47b0::t_f7b2309e8c7e89 5,17-18,31-32,51,53,69,95,101,118,147
+  s_5aa85af76a47b0::t_26124c6b0d9253 40,70,97
+src/cockpit/monitoring/mvpStrings.ts
+  s_5aa85af76a47b0::t_c709a740666c71 8-10,86-88,164-166
+src/cockpit/monitoring/MetricGraphCard.tsx
+  s_5aa85af76a47b0::t_f7b2309e8c7e89 35,38-40
+src/App.tsx
+  s_5aa85af76a47b0::t_bb81221df7c7a2 132
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "9f558c0efe67ec88257c863a72638b2f6129f064",
+  "prompts": {},
+  "sessions": {
+    "s_5aa85af76a47b0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e22952d0-3d5d-435d-a457-9d9b70fe22ab",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Javier Arocha <arocha.grafico@gmail.com>"
+    }
+  }
+}
