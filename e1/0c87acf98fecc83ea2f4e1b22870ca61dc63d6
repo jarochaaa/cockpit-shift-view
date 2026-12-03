@@ -1,0 +1,16 @@
+assets/index-BxlBzzFt.css
+  h_f907bdff3235dc 1
+index.html
+  h_f907bdff3235dc 12-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e10c87acf98fecc83ea2f4e1b22870ca61dc63d6",
+  "prompts": {},
+  "humans": {
+    "h_f907bdff3235dc": {
+      "author": "Javier Arocha <arocha.grafico@gmail.com>"
+    }
+  }
+}

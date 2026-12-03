@@ -1,0 +1,38 @@
+src/cockpit/monitoring/monitoring.css
+  s_5aa85af76a47b0::t_d37804d5a79f77 1609
+src/cockpit/monitoring/mvpStrings.ts
+  s_5aa85af76a47b0::t_21ffc87f4e5136 8,87,166
+src/cockpit/monitoring/mvp.css
+  s_5aa85af76a47b0::t_e81096a9cf073e 127-140
+  s_5aa85af76a47b0::t_d37804d5a79f77 99-100,103,113-120,122-123
+  s_5aa85af76a47b0::t_21ffc87f4e5136 101-102,104-106
+  s_5aa85af76a47b0::t_d45e0aa16c384d 81
+  s_5aa85af76a47b0::t_ee378b046d39b5 124-125
+  s_5aa85af76a47b0::t_6115ea49461cf1 126
+  s_5aa85af76a47b0::t_0e49a84997db9f 121
+  s_5aa85af76a47b0::t_947ce773601e43 112
+src/cockpit/monitoring/Monitoring.tsx
+  s_5aa85af76a47b0::t_947ce773601e43 669,678,681,684
+  s_5aa85af76a47b0::t_0e8a9c372999a9 591-594,667-668,670-677,679-680,682-683,720,762-764,768-769,771
+  s_5aa85af76a47b0::t_a4ac08414b27b7 1,685-686,688-699,944
+  s_5aa85af76a47b0::t_da7cda84689206 776-780,818
+  s_5aa85af76a47b0::t_21ffc87f4e5136 765-767,770
+  s_5aa85af76a47b0::t_e81096a9cf073e 687
+  s_5aa85af76a47b0::t_d37804d5a79f77 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "343d013ca660c4e06945b2be28d31cb8a6177ca7",
+  "prompts": {},
+  "sessions": {
+    "s_5aa85af76a47b0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e22952d0-3d5d-435d-a457-9d9b70fe22ab",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Javier Arocha <arocha.grafico@gmail.com>"
+    }
+  }
+}
