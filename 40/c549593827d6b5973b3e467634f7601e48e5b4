@@ -1,0 +1,20 @@
+src/cockpit/monitoring/monitoring.css
+  s_5aa85af76a47b0::t_0a779a895eacc7 1643-1645
+  s_5aa85af76a47b0::t_3fa9b2fab573b5 1636-1642
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "40c549593827d6b5973b3e467634f7601e48e5b4",
+  "prompts": {},
+  "sessions": {
+    "s_5aa85af76a47b0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e22952d0-3d5d-435d-a457-9d9b70fe22ab",
+        "model": "unknown"
+      },
+      "human_author": "Javier Arocha <arocha.grafico@gmail.com>"
+    }
+  }
+}

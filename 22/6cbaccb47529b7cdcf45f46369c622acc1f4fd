@@ -1,0 +1,29 @@
+src/App.tsx
+  s_5aa85af76a47b0::t_c0340cfa66677d 6,52,139-142,204
+src/board/changelog/v1.1.md
+  s_5aa85af76a47b0::t_61fb1425afee8f 1-64
+src/board/changelog/v1.2.md
+  s_5aa85af76a47b0::t_61fb1425afee8f 1-64
+src/board/changelog/v1.0.md
+  s_5aa85af76a47b0::t_61fb1425afee8f 1-48
+src/board/board.css
+  s_5aa85af76a47b0::t_c0340cfa66677d 553-568
+src/board/ChangeLog.tsx
+  s_5aa85af76a47b0::t_c0340cfa66677d 1-112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "226cbaccb47529b7cdcf45f46369c622acc1f4fd",
+  "prompts": {},
+  "sessions": {
+    "s_5aa85af76a47b0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e22952d0-3d5d-435d-a457-9d9b70fe22ab",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Javier Arocha <arocha.grafico@gmail.com>"
+    }
+  }
+}

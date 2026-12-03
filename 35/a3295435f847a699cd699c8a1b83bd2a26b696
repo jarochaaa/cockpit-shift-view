@@ -1,0 +1,19 @@
+src/board/changelog/v1.3.md
+  s_bd287f05f4fd0c::t_6e2b1e5df8f7dc 1-32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "35a3295435f847a699cd699c8a1b83bd2a26b696",
+  "prompts": {},
+  "sessions": {
+    "s_bd287f05f4fd0c": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_bd287f05f4fd0c",
+        "model": "unknown"
+      },
+      "human_author": "Javier Arocha <arocha.grafico@gmail.com>"
+    }
+  }
+}
