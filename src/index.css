@@ -598,3 +598,25 @@ body {
 .timing-chart__title--right { transform: translateY(-50%); writing-mode: vertical-rl; inset-inline-end: 0; }
 .timing-chart__title--right { inset-inline-end: auto; right: 0; left: auto; }
 [dir='rtl'] .timing-chart__title--right { right: auto; left: 0; }
+
+/* Prototype shell (proto-shell) mapped to the Cape tokens. */
+.ps-stage .ps-product,
+.ps-stage .ps-product[data-dark] {
+  --ps-product-bg: var(--cp-base-color-lowest);
+  --ps-bezel: var(--cp-text-color-primary);
+  --ps-edge: var(--cp-base-color-high);
+  --ps-screen-bg: var(--cp-base-color-flat);
+  --ps-fg: var(--cp-text-color-primary);
+  --ps-radius: var(--cp-border-radius-4xlarge);
+  --ps-radius-notch: var(--cp-border-radius-3xlarge);
+  --ps-radius-bar: var(--cp-border-radius-small);
+  --ps-pad: var(--cp-spacing-medium);
+  --ps-gap: var(--cp-spacing-small);
+  --ps-pad-x-status: var(--cp-spacing-3xlarge);
+  --ps-elev: var(--cp-base-elevation-highest);
+  --ps-font: var(--cp-font-family-roboto-ltr);
+}
+.ps-stage .ps-product[data-dark] {
+  --ps-bezel: var(--cp-base-color-low);
+  --ps-edge: var(--cp-base-color-normal);
+}

@@ -87,42 +87,42 @@ export function Hints({ s, code }: { s: State; code: string }) {
   const h = HINTS[s.version === 'legacy' && code === 'SM10' ? 'SM13' : code] ?? HINTS.SM1;
   const [open, setOpen] = useState(false);
   return (
-    <aside className={`tester-notes${open ? '' : ' tester-notes--closed'}`} aria-label="Facilitator hints">
-      <button type="button" className="tester-notes__tag tester-notes__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+    <aside className={`ps-tester-notes${open ? '' : ' ps-tester-notes--closed'}`} aria-label="Facilitator hints">
+      <button type="button" className="ps-tester-notes__tag ps-tester-notes__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span>Facilitator hints · view {code}</span>
         <span aria-hidden>{open ? '−' : '+'}</span>
       </button>
       {open && (
         <>
       <h2>{h.title}</h2>
-      <p className="tester-notes__label">Look at</p>
+      <p className="ps-tester-notes__label">Look at</p>
       <ul>
         {h.look.map((l) => (
           <li key={l}>{l}</li>
         ))}
       </ul>
-      <p className="tester-notes__label">Try</p>
+      <p className="ps-tester-notes__label">Try</p>
       <ul>
         {h.tryThis.map((l) => (
           <li key={l}>{l}</li>
         ))}
       </ul>
       {h.data && (
-        <div className="expect">
-          <p className="expect__title">What the data means</p>
+        <div className="ps-expect">
+          <p className="ps-expect__title">What the data means</p>
           {h.data.map((l) => (
-            <p key={l} className="expect__line">
+            <p key={l} className="ps-expect__line">
               {l}
             </p>
           ))}
         </div>
       )}
-      <p className="tester-notes__note">{s.version === 'legacy' ? 'Legacy Version: the Store Management Cockpit as it ships in production (portal.talabat.com), talabat theme. Use the sidebar to move between Overview, Order history and Cancellations.' : 'Cape Version: the same content in the DMarts Portal layout, on the default Cape theme.'}</p>
-      {s.lang !== 'en' && <p className="tester-notes__note">The Cockpit is in {s.lang === 'es' ? 'Spanish' : 'Arabic'}; these hints stay in English.</p>}
-      <details className="edge" open={code === 'SM1'}>
+      <p className="ps-tester-notes__note">{s.version === 'legacy' ? 'Legacy Version: the Store Management Cockpit as it ships in production (portal.talabat.com), talabat theme. Use the sidebar to move between Overview, Order history and Cancellations.' : 'Cape Version: the same content in the DMarts Portal layout, on the default Cape theme.'}</p>
+      {s.lang !== 'en' && <p className="ps-tester-notes__note">The Cockpit is in {s.lang === 'es' ? 'Spanish' : 'Arabic'}; these hints stay in English.</p>}
+      <details className="ps-edge" open={code === 'SM1'}>
         <summary>Edge cases · how to recreate them</summary>
         {EDGE_RECIPES.map((e) => (
-          <div key={e.title} className="edge__case">
+          <div key={e.title} className="ps-edge__case">
             <h3>{e.title}</h3>
             <ol>
               {e.steps.map((st) => (

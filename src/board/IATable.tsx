@@ -22,10 +22,10 @@ export function IATable({ onClose, mvp = false }: { onClose: () => void; mvp?: b
   }, [cat, q]);
   const mvpView = mvp && tab === 'mvp';
   return (
-    <div className="ia-layer">
-      <div className="ia-backdrop" onClick={onClose} aria-hidden />
-      <div className="ia-panel" role="dialog" aria-modal="true" aria-label="Information Architecture" tabIndex={-1} ref={ref}>
-        <header className="ia-head">
+    <div className="ps-ia-layer">
+      <div className="ps-ia-backdrop" onClick={onClose} aria-hidden />
+      <div className="ps-ia-panel" role="dialog" aria-modal="true" aria-label="Information Architecture" tabIndex={-1} ref={ref}>
+        <header className="ps-ia-head">
           <div>
             <h2>{mvpView ? 'Information Architecture · MVP' : 'Information Architecture · Multi-Store Data'}</h2>
             {mvpView ? (
@@ -41,12 +41,12 @@ export function IATable({ onClose, mvp = false }: { onClose: () => void; mvp?: b
             </p>
             )}
           </div>
-          <button type="button" className="ia-close" onClick={onClose} aria-label="Close">
+          <button type="button" className="ps-ia-close" onClick={onClose} aria-label="Close">
             ×
           </button>
         </header>
         {mvp && (
-          <div className="ia-chips ia-tabs" role="tablist" aria-label="Information Architecture view">
+          <div className="ps-ia-chips ps-ia-tabs" role="tablist" aria-label="Information Architecture view">
             {([['mvp', 'MVP'], ['ia', 'End-Vision']] as const).map(([k, l]) => (
               <button key={k} type="button" role="tab" aria-selected={tab === k} aria-pressed={tab === k} onClick={() => setTab(k)}>
                 {l}
@@ -55,8 +55,8 @@ export function IATable({ onClose, mvp = false }: { onClose: () => void; mvp?: b
           </div>
         )}
         {mvpView ? (
-          <div className="ia-scroll">
-            <table className="ia-table">
+          <div className="ps-ia-scroll">
+            <table className="ps-ia-table">
               <thead>
                 <tr>
                   {['Group', 'Data point', 'Type', 'Level', 'Comparison periods', 'Filters', 'Definition', 'Notes'].map((h) => (
@@ -79,8 +79,8 @@ export function IATable({ onClose, mvp = false }: { onClose: () => void; mvp?: b
                 ))}
               </tbody>
             </table>
-            <h3 className="ia-sub">Not in MVP</h3>
-            <table className="ia-table">
+            <h3 className="ps-ia-sub">Not in MVP</h3>
+            <table className="ps-ia-table">
               <thead>
                 <tr>
                   {['Item', 'Reason', 'Why'].map((h) => (
@@ -101,9 +101,9 @@ export function IATable({ onClose, mvp = false }: { onClose: () => void; mvp?: b
           </div>
         ) : (
         <>
-        <div className="ia-tools">
+        <div className="ps-ia-tools">
           <input type="search" placeholder="Search data point, cluster or source" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search" />
-          <div className="ia-chips" role="group" aria-label="Category">
+          <div className="ps-ia-chips" role="group" aria-label="Category">
             {CATS.map((c) => (
               <button key={c} type="button" aria-pressed={cat === c} onClick={() => setCat(c)}>
                 {c}
@@ -111,8 +111,8 @@ export function IATable({ onClose, mvp = false }: { onClose: () => void; mvp?: b
             ))}
           </div>
         </div>
-        <div className="ia-scroll">
-          <table className="ia-table">
+        <div className="ps-ia-scroll">
+          <table className="ps-ia-table">
             <thead>
               <tr>
                 {['Category', 'Data point / metric', 'Description', 'Target cluster', 'Current source / tool', 'Feasibility', 'Critical when', 'Expected action when critical', 'LATAM class', 'Evidence', 'Top 10 (rank · why)'].map((h) => (
@@ -129,7 +129,7 @@ export function IATable({ onClose, mvp = false }: { onClose: () => void; mvp?: b
                   <td>{r.persona}</td>
                   <td>{r.source}</td>
                   <td>
-                    <span className={`ia-feas${r.feas == null ? ' ia-feas--unknown' : r.feas >= 80 ? ' ia-feas--high' : ' ia-feas--mid'}`}>{r.feas == null ? 'Unknown' : `${r.feas}%`}</span>
+                    <span className={`ps-ia-feas${r.feas == null ? ' ps-ia-feas--unknown' : r.feas >= 80 ? ' ps-ia-feas--high' : ' ps-ia-feas--mid'}`}>{r.feas == null ? 'Unknown' : `${r.feas}%`}</span>
                   </td>
                   <td>{r.critical}</td>
                   <td>{r.action}</td>
@@ -140,7 +140,7 @@ export function IATable({ onClose, mvp = false }: { onClose: () => void; mvp?: b
               ))}
               {rows.length === 0 && (
                 <tr>
-                  <td colSpan={11} className="ia-empty">
+                  <td colSpan={11} className="ps-ia-empty">
                     No data points match.
                   </td>
                 </tr>

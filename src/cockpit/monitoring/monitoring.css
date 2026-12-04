@@ -610,17 +610,9 @@
 @media (prefers-reduced-motion: reduce) { .msm-suggest--ai, .msm-modal__ai { animation: none; } }
 
 /* iPhone mockup for the Mobile Version on desktop */
-.product--phone.iphone { width: 418px !important; height: min(var(--stage-h), 884px); padding: var(--cp-spacing-medium); box-sizing: border-box; border: 2px solid var(--cp-base-color-high); border-radius: var(--cp-border-radius-4xlarge); background: var(--cp-text-color-primary); box-shadow: 0 0 0 2px var(--cp-text-color-primary), var(--cp-base-elevation-highest); }
-.iphone__screen { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: var(--cp-border-radius-4xlarge); background: var(--cp-base-color-flat); transform: translateZ(0); }
-.iphone__status { position: relative; z-index: 70; flex: none; display: flex; align-items: center; justify-content: space-between; height: 54px; padding: var(--cp-spacing-small) var(--cp-spacing-3xlarge) 0 var(--cp-spacing-3xlarge); color: var(--cp-text-color-primary); background: var(--cp-base-color-flat); }
-.iphone__time { font: var(--cp-font-weight-semi-bold) var(--cp-font-size-medium)/1 var(--cp-font-family-roboto-ltr); }
-.iphone__island { position: absolute; top: var(--cp-spacing-medium); left: 50%; width: 118px; height: 34px; transform: translateX(-50%); border-radius: var(--cp-border-radius-3xlarge); background: var(--cp-text-color-primary); }
-.iphone__sys { display: inline-flex; align-items: center; gap: var(--cp-spacing-small); }
-.iphone__app { position: relative; flex: 1; min-height: 0; transform: translateZ(0); }
-.iphone__home { position: absolute; z-index: 80; left: 50%; bottom: var(--cp-spacing-small); width: 134px; height: 5px; transform: translateX(-50%); border-radius: var(--cp-border-radius-small); background: var(--cp-text-color-primary); pointer-events: none; }
-.iphone .v2-bottomnav { height: 84px; padding-bottom: var(--cp-spacing-xlarge); }
-.iphone .msm-fab { bottom: calc(84px + var(--cp-spacing-small)); }
-.iphone .pd-layer { position: absolute; }
+.ps-iphone .v2-bottomnav { height: 84px; padding-bottom: var(--cp-spacing-xlarge); }
+.ps-iphone .msm-fab { bottom: calc(84px + var(--cp-spacing-small)); }
+.ps-iphone .pd-layer { position: absolute; }
 .msm-news__main { width: max-content; max-width: none; }
 .msm-news__text { display: inline; white-space: nowrap; overflow: visible; -webkit-line-clamp: unset; }
 .msm-news.is-paused .msm-news__main { width: auto; max-width: 100%; }
@@ -713,8 +705,8 @@
 /* Dark mode: surfaces that carry their own colours */
 [data-theme='cape-dark-b2b'] .pd-drawer, [data-theme='cape-dark-b2b'] .pd-drawer__head, [data-theme='cape-dark-b2b'] .pd-drawer__foot { background: var(--cp-base-color-flat); color: var(--cp-text-color-primary); }
 [data-theme='cape-dark-b2b'] .pd-drawer__foot, [data-theme='cape-dark-b2b'] .pd-drawer__head { border-color: var(--cp-border-color-normal); }
-.iphone[data-dark].product--phone { border-color: var(--cp-base-color-normal); background: var(--cp-base-color-low); box-shadow: 0 0 0 2px var(--cp-base-color-low), var(--cp-base-elevation-highest); }
-.iphone[data-dark] .iphone__island { background: var(--cp-base-color-lowest); }
+.ps-iphone[data-dark].ps-product--phone { border-color: var(--cp-base-color-normal); background: var(--cp-base-color-low); box-shadow: 0 0 0 2px var(--cp-base-color-low), var(--cp-base-elevation-highest); }
+.ps-iphone[data-dark] .ps-iphone__island { background: var(--cp-base-color-lowest); }
 
 /* Insights: the explanation lives in an info icon button with a short tooltip */
 .msm-attention__info.msm-edit { width: 36px; height: 36px; }
@@ -1644,3 +1636,5 @@
   .msm-table-wrap[data-view='cards'] .msm-row > td[data-label]:not(:first-child) { padding-inline: var(--cp-spacing-small); }
 }
 .cockpit--v2[data-mobile] .msm-table-wrap[data-view='cards'] .msm-row { container-type: normal; }
+
+.ps-product--phone .pd-drawer { width: 100%; max-width: 100%; }
