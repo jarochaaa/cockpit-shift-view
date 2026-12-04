@@ -54,7 +54,18 @@ export interface TeamRow {
   /** Seconds per SKU while receiving stock, null when the picker did not receive today. */
   receivingPerSku: number | null;
   receivingUnits: number;
+  /** Mock (to confirm): share of the picker's orders fully served, 0 to 1. Higher is better. */
+  nsfr: number;
+  /** Mock (to confirm): minutes the picker was not on an order during the whole shift, scheduled breaks included. */
+  idleMin: number;
+  /** Mock (to confirm): scheduled break minutes inside that idle time (30 to 60). Breaks are not inactivity. */
+  breakMin: number;
 }
+
+/** Mock shift length used for the idle share and orders per hour. */
+export const SHIFT_MIN = 480;
+/** Mock threshold: real idle above this share of the shift gets a soft tint in End Vision. */
+export const IDLE_TINT_SHARE = 0.25;
 
 export type HistoryStage = 'pending_assignment' | 'on_hold' | 'picking' | 'packaging' | 'ready_for_pickup' | 'awaiting_approval' | 'successful' | 'cancelled';
 
@@ -168,6 +179,17 @@ const PEOPLE: Person[] = [
   { id: 'p02', name: pickerName(2), activity: 'idle', seconds: 409 },
   { id: 'p09', name: pickerName(9), activity: 'idle', seconds: 1370 },
   { id: 'p03', name: pickerName(3), activity: 'putaway', seconds: 250 },
+  { id: 'p01', name: pickerName(1), activity: 'picking', seconds: 185 },
+  { id: 'p04', name: pickerName(4), activity: 'picking', seconds: 322 },
+  { id: 'p05', name: pickerName(5), activity: 'packing', seconds: 96 },
+  { id: 'p06', name: pickerName(6), activity: 'picking', seconds: 540 },
+  { id: 'p07', name: pickerName(7), activity: 'packing', seconds: 210 },
+  { id: 'p08', name: pickerName(8), activity: 'putaway', seconds: 145 },
+  { id: 'p10', name: pickerName(10), activity: 'picking', seconds: 74 },
+  { id: 'p11', name: pickerName(11), activity: 'packing', seconds: 388 },
+  { id: 'p12', name: pickerName(12), activity: 'picking', seconds: 251 },
+  { id: 'p13', name: pickerName(13), activity: 'putaway', seconds: 502 },
+  { id: 'p14', name: pickerName(14), activity: 'picking', seconds: 133 },
 ];
 
 export function peopleFor(s: Scenario): Person[] {
@@ -228,6 +250,8 @@ export const shiftFor = (s: Scenario): Shift =>
     : { successful: 148, assignment: 8, picking: 70, packing: 22, dispatch: 304, pfr: 0, failRate: 0.0327 };
 
 // ---------- picker team ----------
+/** [idle total min, scheduled break min] per picker (mock). Real idle = total - breaks. */
+const IDLE: [number, number][] = [[95, 45], [130, 60], [190, 40], [105, 45], [80, 50], [180, 55], [120, 35], [140, 30], [100, 60]];
 const TEAM: TeamRow[] = [
   [1, 4, 35, 11, 12, 0, 0, 5, 11, 131],
   [2, 11, 59, 13, 20, 0, 0, 6, null, 0],
@@ -250,6 +274,9 @@ const TEAM: TeamRow[] = [
   successful: successful as number,
   receivingPerSku: receivingPerSku as number | null,
   receivingUnits: receivingUnits as number,
+  nsfr: +(1 - ((pfr as number) * 0.5 + (failRate as number) * 0.4 + 0.012 + (((n as number) * 37) % 11) / 1000)).toFixed(4),
+  idleMin: IDLE[(n as number) - 1][0],
+  breakMin: IDLE[(n as number) - 1][1],
 }));
 export const teamFor = (s: Scenario): TeamRow[] => (s === 'empty' ? [] : TEAM);
 

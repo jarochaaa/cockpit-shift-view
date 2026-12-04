@@ -1,0 +1,34 @@
+/* Chart bars: HTML boxes with a fully rounded cap (Cape pill radius token) */
+.net__plot { isolation: isolate; }
+.net__bar { position: absolute; z-index: 0; border-start-start-radius: var(--cp-border-radius-pill); border-start-end-radius: var(--cp-border-radius-pill); }
+.net__plot svg { z-index: 1; pointer-events: none; }
+.net__bar--actual { background: var(--cp-chart-color-branded-high); }
+.net__bar--proj { background: var(--cp-chart-color-neutral-low); }
+.net__bar--flat { border-start-start-radius: var(--cp-border-radius-none); border-start-end-radius: var(--cp-border-radius-none); }
+/* MVP graph: formats, hover states and tooltip */
+.net__bar--track { background: var(--cp-chart-color-neutral-lowest); }
+.net__bar--stage-a { background: var(--cp-chart-color-branded-highest); }
+.net__bar--stage-b { background: var(--cp-chart-color-branded-high); }
+.net__bar--stage-c { background: var(--cp-chart-color-branded-low); }
+.net__bar--warn { background: var(--cp-chart-color-warning-high); }
+.net__bar { transition: opacity 0.12s ease; }
+.net__bar.is-dim, .net__dot.is-dim { opacity: 0.4; }
+.net__sw--stage-a { height: var(--cp-spacing-small); width: var(--cp-spacing-small); background: var(--cp-chart-color-branded-highest); }
+.net__sw--stage-b { height: var(--cp-spacing-small); width: var(--cp-spacing-small); background: var(--cp-chart-color-branded-high); }
+.net__sw--stage-c { height: var(--cp-spacing-small); width: var(--cp-spacing-small); background: var(--cp-chart-color-branded-low); }
+.net__sw--warn { height: var(--cp-spacing-small); width: var(--cp-spacing-small); background: var(--cp-chart-color-warning-high); }
+.net__line { fill: none; stroke: var(--cp-chart-color-branded-high); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.net__line--warn { stroke: var(--cp-chart-color-warning-high); }
+.net__area { fill: var(--cp-chart-color-branded-low); fill-opacity: 0.55; stroke: none; }
+.net__area--warn { fill: var(--cp-chart-color-warning-low); }
+.net__base { stroke: var(--cp-chart-color-neutral-medium); stroke-width: 1.5; }
+.net__dot { position: absolute; z-index: 2; width: var(--cp-spacing-small); height: var(--cp-spacing-small); border-radius: var(--cp-border-radius-pill); background: var(--cp-chart-color-branded-high); border: 2px solid var(--cp-base-color-flat); box-sizing: content-box; transform: translate(-50%, 50%); transition: opacity 0.12s ease; }
+.net__dot--warn { background: var(--cp-chart-color-warning-high); }
+.net__dot.is-hot { width: var(--cp-spacing-medium); height: var(--cp-spacing-medium); }
+.net__guide { position: absolute; z-index: 1; top: 0; bottom: 0; width: 1px; background: var(--cp-border-color-high); transform: translateX(-50%); pointer-events: none; }
+.net__hit { position: absolute; z-index: 3; top: 0; bottom: 0; outline: none; cursor: crosshair; }
+.net__hit:focus-visible { outline: var(--cp-border-width-medium) solid var(--cp-border-color-high); outline-offset: -2px; }
+.net__tip { position: absolute; z-index: 5; display: flex; flex-direction: column; gap: 2px; transform: translateX(-50%); padding: var(--cp-spacing-xsmall) var(--cp-spacing-small); border-radius: var(--cp-border-radius-medium); background: var(--cp-text-color-primary); color: var(--cp-base-color-flat); font-size: var(--cp-font-size-xsmall); line-height: 1.4; white-space: nowrap; pointer-events: none; font-variant-numeric: tabular-nums; }
+.net__tip > span:first-child { font-weight: var(--cp-font-weight-bold); }
+.net__tip--end { transform: translateX(-85%); }
+.net__tip--start { transform: translateX(-15%); }

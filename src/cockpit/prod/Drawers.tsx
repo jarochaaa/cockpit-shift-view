@@ -26,21 +26,39 @@ export function Badge({ tone, children }: { tone: string; children: ReactNode })
 }
 
 /** Right-hand drawer with a dimmed backdrop; Escape or the backdrop closes it. */
-export function Drawer({ title, onClose, children, footer }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode }) {
+export function Drawer({ title, onClose, children, footer, wide, closeLabel }: { title: string; onClose: () => void; children: ReactNode; footer?: ReactNode; wide?: boolean; closeLabel?: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Focus moves into the drawer on open and goes back to the control that opened it on close
   useEffect(() => {
+    const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     ref.current?.focus();
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    return () => {
+      if (opener?.isConnected) opener.focus();
+    };
+  }, []);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') return onClose();
+      if (e.key !== 'Tab' || !ref.current) return;
+      // Tab stays inside the drawer while it is open
+      const items = Array.from(ref.current.querySelectorAll<HTMLElement>('a[href],button:not(:disabled),input:not(:disabled),select:not(:disabled),textarea:not(:disabled),[tabindex]:not([tabindex="-1"])')).filter((el) => el.offsetParent !== null);
+      if (!items.length) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      const at = document.activeElement;
+      if (e.shiftKey && (at === first || at === ref.current || !ref.current.contains(at))) (e.preventDefault(), last.focus());
+      else if (!e.shiftKey && (at === last || !ref.current.contains(at))) (e.preventDefault(), first.focus());
+    };
     document.addEventListener('keydown', key);
     return () => document.removeEventListener('keydown', key);
   }, [onClose]);
   return (
     <div className="pd-layer">
       <div className="pd-backdrop" onClick={onClose} aria-hidden />
-      <div className="pd-drawer" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
+      <div className={`pd-drawer${wide ? ' pd-drawer--wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={ref}>
         <header className="pd-drawer__head">
           <h2>{title}</h2>
-          <button type="button" className="pd-icon-btn" aria-label="Close drawer" onClick={onClose}>
+          <button type="button" className="pd-icon-btn" aria-label={closeLabel ?? 'Close drawer'} onClick={onClose}>
             <CapeIcon name="close" size={20} />
           </button>
         </header>

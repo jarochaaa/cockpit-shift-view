@@ -1,0 +1,141 @@
+/* MVP Overview */
+.msm-card.msm-card--mvp:has(> .msm-grid) { overflow: visible; }
+.msm-mvp-tile { position: relative; }
+.msm-mvp-hov { position: relative; cursor: help; outline: none; }
+.msm-mvp-hov .v2-stat__value { text-decoration: underline dotted var(--cp-text-color-tertiary); text-underline-offset: var(--cp-spacing-tiny); }
+.msm-mvp-hov:focus-visible { outline: var(--cp-border-width-medium) solid var(--cp-border-color-high); outline-offset: var(--cp-spacing-tiny); }
+.msm-mvp-pop { position: absolute; inset-inline-start: 0; bottom: calc(100% + var(--cp-spacing-xsmall)); z-index: 40; display: none; flex-direction: column; gap: var(--cp-spacing-xsmall); box-sizing: border-box; min-width: 200px; max-width: min(280px, 90vw); padding: var(--cp-spacing-small) var(--cp-spacing-medium); border-radius: var(--cp-border-radius-medium); background: var(--cp-text-color-primary); color: var(--cp-base-color-flat); font-size: var(--cp-font-size-xsmall); line-height: 1.4; pointer-events: none; }
+.msm-mvp-hov:hover .msm-mvp-pop, .msm-mvp-hov:focus-visible .msm-mvp-pop { display: flex; }
+.msm-mvp-pop b { font-weight: var(--cp-font-weight-bold); }
+.msm-mvp-pop > span { display: flex; justify-content: space-between; gap: var(--cp-spacing-medium); }
+.msm-mvp-pop i { font-style: normal; font-weight: var(--cp-font-weight-semi-bold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.msm-mvp-pop small { font-size: inherit; opacity: 0.7; }
+/* Live tiles: four across, two across on narrow containers and phones */
+.msm-main .msm-strip .v2-stats.msm-mvp-live { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.msm-main .msm-strip .v2-stats.msm-mvp-live > .v2-stat { flex: none; }
+@container cockpit (max-width: 900px) { .msm-main .msm-strip .v2-stats.msm-mvp-live { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cockpit--v2[data-mobile] .msm-timesel__wrap { max-width: 120px; }
+
+/* Key metrics left, chart right; stacked below 1180px container width and on phones; the chart card matches the metrics card height */
+.msm-mvp-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--cp-spacing-large); align-items: stretch; }
+.msm-mvp-pair > .msm-card { margin: 0; min-width: 0; }
+@container cockpit (max-width: 1100px) { .msm-mvp-pair { grid-template-columns: minmax(0, 1fr); } }
+.cockpit--v2[data-mobile] .msm-mvp-pair { grid-template-columns: minmax(0, 1fr); }
+.msm-mvp-pair > .msm-chartcard { display: flex; flex-direction: column; }
+.msm-mvp-pair > .msm-chartcard .net { flex: 1; display: flex; flex-direction: column; }
+.msm-mvp-pair > .msm-chartcard .net__body { flex: 1; height: auto; min-height: 160px; }
+
+/* Key metrics: the boxed grid follows the card's rounded bottom corners; the top is left open so hover popovers can rise over the header */
+.msm-card--mvp > .msm-grid { clip-path: inset(-400px 0 0 0 round 0 0 var(--cp-base-border-radius-2xlarge) var(--cp-base-border-radius-2xlarge)); }
+
+/* Comparisons: two stacked rows on the right of the tile, full tile height, divided from the value and from each other */
+.msm-mvp-tile { --mvp-cmp-w: 92px; padding-inline: var(--cp-spacing-large); }
+.msm-mvp-tile > .msm-tile__row { padding-inline-end: var(--mvp-cmp-w); }
+.msm-mvp-cmp { position: absolute; inset-block: 0; inset-inline-end: 0; display: flex; flex-direction: column; box-sizing: border-box; width: var(--mvp-cmp-w); border-inline-start: 1px solid var(--cp-border-color-normal); }
+.msm-mvp-d { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--cp-spacing-tiny); min-width: 0; padding: var(--cp-spacing-xsmall); outline: none; cursor: help; }
+.msm-mvp-d + .msm-mvp-d { border-top: 1px solid var(--cp-border-color-normal); }
+.msm-mvp-d b { display: inline-flex; font-size: var(--cp-font-size-xsmall) !important; align-items: center; gap: var(--cp-spacing-tiny); font-size: var(--cp-font-size-small); font-weight: var(--cp-font-weight-regular, 400); font-variant-numeric: tabular-nums; color: var(--cp-text-color-tertiary); white-space: nowrap; }
+.msm-mvp-d b svg { opacity: 0.7; }
+.msm-mvp-d small { font-size: var(--cp-font-size-xsmall); color: var(--cp-text-color-tertiary); opacity: 0.85; }
+.msm-mvp-d:focus-visible { outline: var(--cp-border-width-medium) solid var(--cp-border-color-high); outline-offset: calc(-1 * var(--cp-spacing-tiny)); }
+.msm-mvp-d::after { content: attr(data-tip); position: absolute; inset-inline-end: 0; bottom: calc(100% + var(--cp-spacing-xsmall)); z-index: 30; width: max-content; max-width: 220px; padding: var(--cp-spacing-xsmall) var(--cp-spacing-small); border-radius: var(--cp-border-radius-medium); background: var(--cp-text-color-primary); color: var(--cp-base-color-flat); font-size: var(--cp-font-size-xsmall); font-weight: var(--cp-font-weight-medium); line-height: 1.4; white-space: normal; pointer-events: none; opacity: 0; transition: opacity 0.15s ease; }
+.msm-mvp-d:hover::after, .msm-mvp-d:focus-visible::after { opacity: 1; }
+/* Narrow tiles: a smaller value so nothing overflows */
+.msm-mvp-tile .v2-stat__value { font-size: var(--cp-font-size-xlarge, 24px); line-height: 1.2; white-space: nowrap; }
+.cockpit--v2[data-mobile] .msm-mvp-tile { --mvp-cmp-w: 84px; }
+.cockpit--v2[data-mobile] .msm-card--mvp .msm-grid, .cockpit--v2[data-mobile] .msm-main .msm-strip .v2-stats.msm-mvp-live { grid-template-columns: minmax(0, 1fr); }
+.cockpit--v2[data-mobile] .msm-mvp-tile .v2-stat__value { font-size: var(--cp-font-size-large, 20px); }
+.cockpit--v2[data-mobile] .msm-mvp-d small { font-size: 10px; }
+/* Rounded card corners stay clean: the grid (and live strip) clip their bottom corners to the card radius */
+.msm-card--mvp > .msm-grid, .msm-strip > .msm-mvp-live { clip-path: inset(-300px 0 0 0 round 0 0 var(--cp-base-border-radius-2xlarge) var(--cp-base-border-radius-2xlarge)); }
+.msm-mvp-tile { min-height: 116px; }
+
+/* Comparisons only show on Today: without them the tile gives the space back to the value */
+.msm-mvp-tile--nocmp > .msm-tile__row { padding-inline-end: 0; }
+/* Time filter inside a card head */
+.msm-hd__actions .msm-timesel__wrap { flex: none; }
+
+/* Key metrics next to the chart (1101 to 1700px): the tiles are narrow, so DoD and WoW move to a strip along the bottom of each tile, side by side */
+@container cockpit (min-width: 1101px) and (max-width: 1700px) {
+  .msm-card--mvp .msm-mvp-tile { display: flex; flex-direction: column; padding-inline: var(--cp-spacing-large); padding-block-end: 0; }
+  .msm-card--mvp .msm-mvp-tile > .msm-tile__row { flex: 1; padding-inline-end: 0; padding-block-end: var(--cp-spacing-small); }
+  .msm-card--mvp .msm-mvp-cmp { position: static; flex-direction: row; width: auto; margin-inline: calc(-1 * var(--cp-spacing-large)); border-inline-start: 0; border-top: 1px solid var(--cp-border-color-normal); }
+  .msm-card--mvp .msm-mvp-d { flex-direction: row; justify-content: center; gap: var(--cp-spacing-xsmall); padding-block: var(--cp-spacing-xsmall); }
+  .msm-card--mvp .msm-mvp-d + .msm-mvp-d { border-top: 0; border-inline-start: 1px solid var(--cp-border-color-normal); }
+  .msm-card--mvp .msm-mvp-d::after { inset-inline-end: auto; inset-inline-start: 0; }
+  .msm-card--mvp .msm-mvp-d { gap: 3px; padding-inline: 2px; }
+  .msm-card--mvp .msm-mvp-d small { font-size: 10px; }
+  .msm-card--mvp .msm-mvp-d b { gap: 1px; }
+  .msm-card--mvp .msm-mvp-d b svg { width: 10px; height: 10px; }
+}
+
+/* Hovering anywhere on a tile highlights the whole tile, so it is clear where its numbers (value and comparisons) end */
+.msm-mvp-tile { transition: background-color 0.12s ease; }
+.msm-tile { transition: background-color 0.12s ease; }
+.msm-main .msm-strip .v2-stats > .msm-tile:hover, .msm-main .msm-grid > .msm-tile:hover, .msm-main .msm-strip .v2-stats > .msm-tile:focus-within, .msm-main .msm-grid > .msm-tile:focus-within { background-color: var(--cp-base-color-lowest); }
+
+/* Version tag next to the Overview title */
+.msm-tier { margin-inline-start: var(--cp-spacing-medium); vertical-align: middle; }
+
+/* Stores list: the 4 live columns are set apart from the columns that follow the time filter (a divider, a green dot on the live column titles, titles aligned to the top) */
+[data-view='list'] .msm-table :is(th, td).msm-sep { border-inline-start: 1px solid var(--cp-border-color-normal); }
+.msm-table:has(.msm-th__live) thead th { vertical-align: top; }
+
+/* DoD / WoW: green when the change is good, red when it is bad (for some metrics a drop is good) */
+.msm-mvp-d--good b { color: var(--cp-text-color-success); }
+.msm-mvp-d--bad b { color: var(--cp-text-color-danger); }
+.msm-mvp-d--good b svg, .msm-mvp-d--bad b svg { opacity: 1; }
+
+/* Previous period: a solid line */
+.net__prevline { fill: none; stroke: var(--cp-chart-color-neutral-high); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.net__sw--prev { height: 2px; border-radius: 1px; background: var(--cp-chart-color-neutral-high); }
+
+/* Live dot pulses (it is not "Live" if it is still); respects reduced motion */
+.msm-liveDot { position: relative; }
+.msm-liveDot::after { content: ''; position: absolute; inset: 0; margin: auto; width: 100%; height: 100%; border-radius: 50%; background: var(--cp-feedback-color-success-high); opacity: 0; animation: msm-livepulse 1.8s ease-out infinite; pointer-events: none; }
+@keyframes msm-livepulse { 0% { transform: scale(1); opacity: 0.55; } 100% { transform: scale(2.6); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .msm-liveDot::after { animation: none; } }
+
+.msm-table[data-live] thead th { vertical-align: top; }
+.msm-table .msm-th--lead { display: flex; align-items: flex-start; gap: var(--cp-spacing-xsmall); }
+/* Every title: the "i" sits left of it; on live columns the green dot goes above the "i", centred on the title's first line */
+.msm-th__lead { flex: none; display: flex; flex-direction: column; align-items: center; }
+.msm-th__dotbox { display: flex; align-items: center; justify-content: center; height: 1.3em; }
+.msm-table .msm-th--lead .msm-th__lead .msm-info { margin: 0; }
+.msm-th__live { position: relative; display: block; width: 8px; height: 8px; border-radius: 50%; background: var(--cp-feedback-color-success-high); outline: none; cursor: help; }
+.msm-th__live::after { content: attr(data-tip); position: absolute; inset-inline-start: 0; top: calc(100% + var(--cp-spacing-small)); z-index: 60; width: max-content; max-width: 200px; padding: var(--cp-spacing-xsmall) var(--cp-spacing-small); border-radius: var(--cp-border-radius-medium); background: var(--cp-text-color-primary); color: var(--cp-base-color-flat); font-size: var(--cp-font-size-xsmall); font-weight: var(--cp-font-weight-medium); line-height: 1.4; white-space: normal; opacity: 0; pointer-events: none; transition: opacity 0.12s; }
+.msm-th__live:hover::after, .msm-th__live:focus-visible::after { opacity: 1; }
+
+/* DoD / WoW switch: tooltip below the button, wrapping, so the copy can explain what it does */
+.msm-cmptip { position: relative; }
+.msm-cmptip::after { content: attr(data-tip); position: absolute; inset-inline-end: 0; top: calc(100% + var(--cp-spacing-small)); z-index: 60; width: 240px; padding: var(--cp-spacing-small) var(--cp-spacing-medium); border-radius: var(--cp-border-radius-medium); background: var(--cp-text-color-primary); color: var(--cp-base-color-flat); font-size: var(--cp-font-size-xsmall); font-weight: var(--cp-font-weight-medium); line-height: 1.4; text-align: start; white-space: normal; opacity: 0; pointer-events: none; transition: opacity 0.12s; }
+.msm-cmptip:hover::after, .msm-cmptip:focus-visible::after { opacity: 1; }
+
+/* Cards view: value first, label under it, both black; the rest grey. The data points are a little bigger, the value leads. */
+.msm-table-wrap[data-view='cards'] .msm-row > td[data-label] { position: relative; display: flex; flex-direction: column; }
+.msm-table-wrap[data-view='cards'] .msm-row > td[data-label]::before { order: 2; margin-top: var(--cp-spacing-tiny); color: var(--cp-text-color-primary); }
+.msm-table-wrap[data-view='cards'] .msm-row > td[data-label] { font-size: var(--cp-font-size-large); font-weight: var(--cp-font-weight-bold); line-height: 1.2; color: var(--cp-text-color-primary); }
+.msm-table-wrap[data-view='cards'] .msm-row > td[data-label] .msm-two { order: 0; }
+.msm-table-wrap[data-view='cards'] .msm-row > td[data-label] .msm-two small, .msm-table-wrap[data-view='cards'] .msm-row > td[data-label] .msm-sub { order: 3; font-size: var(--cp-font-size-xsmall); font-weight: var(--cp-font-weight-regular); color: var(--cp-text-color-tertiary) !important; }
+.msm-table-wrap[data-view='cards'] .msm-row > td[data-label] .msm-two { display: contents; }
+.msm-cell__meta { display: none; }
+.msm-table-wrap[data-view='cards'] .msm-cell__meta { position: absolute; inset-block-start: var(--cp-spacing-xsmall); inset-inline-end: var(--cp-spacing-xsmall); display: inline-flex; align-items: center; gap: var(--cp-spacing-tiny); font-size: var(--cp-font-size-xsmall); font-weight: var(--cp-font-weight-regular); line-height: 1; }
+.msm-cell__meta .msm-th__live { flex: none; }
+.msm-cell__meta .msm-th__live::after { inset-inline-start: auto; inset-inline-end: 0; }
+/* Titles row seals against the header row above it, so scrolling rows never show through a seam */
+.msm-table thead th { box-shadow: 0 -2px 0 var(--cp-base-color-flat), 0 1px 0 var(--cp-border-color-normal); }
+.msm-table-wrap[data-view='cards'] .msm-row > td[data-label]:not(:first-child)::before { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; min-height: 0; font-weight: var(--cp-font-weight-regular); }
+
+/* Same on phones */
+.cockpit--v2[data-mobile] .msm-table-wrap .msm-row > td[data-label] { position: relative; display: flex; flex-direction: column; }
+.cockpit--v2[data-mobile] .msm-table-wrap .msm-row > td[data-label]::before { order: 2; margin-top: var(--cp-spacing-tiny); color: var(--cp-text-color-primary); }
+.cockpit--v2[data-mobile] .msm-table-wrap .msm-row > td[data-label] { font-size: var(--cp-font-size-large); font-weight: var(--cp-font-weight-bold); line-height: 1.2; color: var(--cp-text-color-primary); }
+.cockpit--v2[data-mobile] .msm-table-wrap .msm-row > td[data-label] .msm-two { order: 0; }
+.cockpit--v2[data-mobile] .msm-table-wrap .msm-row > td[data-label] .msm-two small, .cockpit--v2[data-mobile] .msm-table-wrap .msm-row > td[data-label] .msm-sub { order: 3; font-size: var(--cp-font-size-xsmall); font-weight: var(--cp-font-weight-regular); color: var(--cp-text-color-tertiary) !important; }
+.cockpit--v2[data-mobile] .msm-table-wrap .msm-row > td[data-label] .msm-two { display: contents; }
+.msm-cell__meta { display: none; }
+.cockpit--v2[data-mobile] .msm-table-wrap .msm-cell__meta { position: absolute; inset-block-start: var(--cp-spacing-xsmall); inset-inline-end: var(--cp-spacing-xsmall); display: inline-flex; align-items: center; gap: var(--cp-spacing-tiny); font-size: var(--cp-font-size-xsmall); font-weight: var(--cp-font-weight-regular); line-height: 1; }
+.msm-cell__meta .msm-th__live { flex: none; }
+.msm-cell__meta .msm-th__live::after { inset-inline-start: auto; inset-inline-end: 0; }
+
+.cockpit--v2[data-mobile] .msm-table-wrap .msm-row > td[data-label]:not(:first-child)::before { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.25; min-height: 0; font-weight: var(--cp-font-weight-regular); }

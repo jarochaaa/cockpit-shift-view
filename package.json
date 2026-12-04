@@ -13,6 +13,7 @@
   "dependencies": {
     "classnames": "^2.5.1",
     "i18next": "^26.3.6",
+    "proto-shell": "github:jarochaaa/proto-shell",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-i18next": "^17.0.11"
