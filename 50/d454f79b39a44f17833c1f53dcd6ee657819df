@@ -1,0 +1,24 @@
+src/board/changelog/v1.3.md
+  s_5aa85af76a47b0::t_89709ffadc4d9c 17-21
+src/cockpit/monitoring/Monitoring.tsx
+  s_5aa85af76a47b0::t_adcab259e90e3c 170-171,699,702-705,708,778,781,1137
+  s_5aa85af76a47b0::t_a79af7dc24ade7 700-701
+src/cockpit/monitoring/mvp.css
+  s_5aa85af76a47b0::t_adcab259e90e3c 81-82
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "50d454f79b39a44f17833c1f53dcd6ee657819df",
+  "prompts": {},
+  "sessions": {
+    "s_5aa85af76a47b0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e22952d0-3d5d-435d-a457-9d9b70fe22ab",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Javier Arocha <arocha.grafico@gmail.com>"
+    }
+  }
+}
