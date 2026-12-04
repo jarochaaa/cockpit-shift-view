@@ -1,0 +1,19 @@
+package-lock.json
+  s_8c158e5be5b49f::t_b19f82e2695be5 1686-1687
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6da14bf090bca6015d84d5a64df530718943ec0a",
+  "prompts": {},
+  "sessions": {
+    "s_8c158e5be5b49f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "57b76f93-2131-419f-8b79-ce132b421a5a",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Javier Arocha <arocha.grafico@gmail.com>"
+    }
+  }
+}
