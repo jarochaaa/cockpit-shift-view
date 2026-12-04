@@ -68,7 +68,8 @@ export default function App() {
         kind: 'web',
         title: 'Store Management Cockpit - Prototype - Direction',
         productLabel: 'Store Management Cockpit',
-        tags: s.page === 'monitoring' ? CLUSTERS : ['Store Manager', 'Shift Lead'],
+        personas: s.page === 'monitoring' ? undefined : ['Store Manager', 'Shift Lead'],
+        tags: s.page === 'monitoring' ? CLUSTERS : undefined,
         viewTag: (
           <>
             View <b>{code}</b> · <b>{tier === 'mvp' ? 'MVP' : 'End Vision'}</b>
