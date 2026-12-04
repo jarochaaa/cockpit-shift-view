@@ -167,6 +167,8 @@ const MVP_INFO: Record<string, string> = { late: 'mvpLate', unassigned: 'mvpUnas
 /** The four live columns show the current state; the others follow the list's time filter. */
 const MVP_LIVE_COLS = ['late', 'unassigned', 'inprogress', 'pickers'];
 const MVP_WIN_COLS = MVP_COLS.filter((k) => !MVP_LIVE_COLS.includes(k));
+/** End Vision: the columns that always show the current state (the Live now KPIs); they carry the green dot and are set apart from the rest. */
+const VIS_LIVE_COLS = ['late', 'unassigned', 'inprogress', 'pickers', 'idlepickers'];
 /** End Vision: the columns that have a time-filter value; the others keep showing the current state. */
 const VIS_WIN_COLS = ['successful', 'prep', 'assign', 'seamless', 'pfr', 'fail', 'utrratio'];
 const MIN_COLS: string[] = ['assign', 'prep', 'awt', 'instore'];
@@ -694,12 +696,16 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
   }, [mobile, userView, rows.length, mvp, winOn]);
 
   // Cards view: each data point carries the green dot (live data) and the "i" (web only) inside its box
-  const cellMeta = (k: string, td: ReactElement<{ children?: ReactNode }>) => {
-    if (view !== 'cards' && !mobile) return td;
-    const live = mvp && MVP_LIVE_COLS.includes(k);
+  const isLive = (k: string) => (mvp ? MVP_LIVE_COLS : VIS_LIVE_COLS).includes(k);
+  // MVP: a divider sets the 4 live columns apart. In End Vision the columns are ordered by the user, so live and time-based ones can alternate: only the green dot marks the live ones there.
+  const startsAfterLive = (k: string) => { const i = cols.indexOf(k); return mvp && i > 0 && !isLive(k) && isLive(cols[i - 1]); };
+  const cellMeta = (k: string, td: ReactElement<{ children?: ReactNode; className?: string }>) => {
+    const sep = startsAfterLive(k) ? `${td.props.className ? `${td.props.className} ` : ''}msm-sep` : td.props.className;
+    if (view !== 'cards' && !mobile) return sep === td.props.className ? td : cloneElement(td, { className: sep });
+    const live = isLive(k);
     return cloneElement(
       td,
-      undefined,
+      { className: sep },
       <span className="msm-cell__meta" key="meta" onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
         {live && <i className="msm-th__live" tabIndex={0} data-tip={t('msm.mvp.liveDataTip', { t: upd })} aria-label={t('msm.mvp.liveDataTip', { t: upd })} />}
         {!mobile && <Info k={mvp ? MVP_INFO[k] : k} />}
@@ -769,10 +775,10 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
                         </span>
                       </th>
                       {cols.map((k) => (
-                        <th key={k} aria-sort={ariaSort(k)}>
+                        <th key={k} aria-sort={ariaSort(k)} className={startsAfterLive(k) ? 'msm-sep' : undefined}>
                           <span className="msm-th msm-th--lead">
                             <span className="msm-th__lead">
-                              {mvp && MVP_LIVE_COLS.includes(k) && (
+                              {isLive(k) && (
                                 <span className="msm-th__dotbox">
                                   <i className="msm-th__live" tabIndex={0} data-tip={t('msm.mvp.liveDataTip', { t: upd })} aria-label={t('msm.mvp.liveDataTip', { t: upd })} />
                                 </span>
@@ -1128,7 +1134,7 @@ export function Monitoring({ dispatch, rationales }: { dispatch: Dispatch<Action
               </section>
             </div>
 
-            <MetricGraphCard scoped={scoped} day={day} info={(k) => <Info k={k} />} />
+            <MetricGraphCard scoped={scoped} day={day} info={(k) => <Info k={k} />} win={vWin} onWin={setVWin} />
 
             {storesCard}
           </div>

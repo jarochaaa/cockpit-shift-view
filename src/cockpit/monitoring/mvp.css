@@ -78,7 +78,8 @@
 .msm-tier { margin-inline-start: var(--cp-spacing-medium); vertical-align: middle; }
 
 /* Stores list: the 4 live columns are set apart from the columns that follow the time filter (a divider, a green dot on the live column titles, titles aligned to the top) */
-[data-view='list'] .msm-table[data-live='4'] :is(th, td):nth-child(6) { border-inline-start: 1px solid var(--cp-border-color-normal); }
+[data-view='list'] .msm-table :is(th, td).msm-sep { border-inline-start: 1px solid var(--cp-border-color-normal); }
+.msm-table:has(.msm-th__live) thead th { vertical-align: top; }
 
 /* DoD / WoW: green when the change is good, red when it is bad (for some metrics a drop is good) */
 .msm-mvp-d--good b { color: var(--cp-text-color-success); }
