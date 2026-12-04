@@ -1,0 +1,48 @@
+src/cape/tokens/cape-light.css
+  s_5aa85af76a47b0::t_317c633e76287e 6
+src/board/Hints.tsx
+  s_5aa85af76a47b0::t_4b4df38b983f3f 90-91,98,104,111-112,114,120-122,125
+src/board/IATable.tsx
+  s_5aa85af76a47b0::t_4b4df38b983f3f 25-28,44,49,58-59,82-83,104,106,114-115,132,143
+DESIGN_CHANGE_LOG_v1.2.md
+  s_5aa85af76a47b0::t_8c1e3da4bf2293 1-51,57-59,61-64
+  s_5aa85af76a47b0::t_61fb1425afee8f 60
+  s_5aa85af76a47b0::t_649885022aae5e 52-56
+DESIGN_CHANGE_LOG_v1.1.md
+  s_5aa85af76a47b0::t_0e3cdc82df2320 1-64
+src/board/flows.ts
+  s_5aa85af76a47b0::t_ccb9a8297fdbce 1-18
+src/cape/tokens/cape-dark.css
+  s_5aa85af76a47b0::t_317c633e76287e 9
+src/cockpit/monitoring/monitoring.css
+  s_5aa85af76a47b0::t_020f383421aaac 1639
+  s_5aa85af76a47b0::t_317c633e76287e 613-615,708-709,1640
+DESIGN_CHANGE_LOG_v1.3.md
+  s_5aa85af76a47b0::t_9ebcd0d99d0ec2 1-32
+package.json
+  s_5aa85af76a47b0::t_a92b606d5470d9 16
+src/App.tsx
+  s_5aa85af76a47b0::t_020f383421aaac 1-2,9,34,49,62-64,131
+  s_5aa85af76a47b0::t_4883ed6607938c 65-130,133
+src/index.css
+  s_5aa85af76a47b0::t_020f383421aaac 601-602,605-618,620-622
+  s_5aa85af76a47b0::t_317c633e76287e 603-604,619
+package-lock.json
+  s_5aa85af76a47b0::t_65074a0db2e598 13,1685-1693
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b762dc990954b50f7f8d1065f1691b7fb7d6a617",
+  "prompts": {},
+  "sessions": {
+    "s_5aa85af76a47b0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e22952d0-3d5d-435d-a457-9d9b70fe22ab",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Javier Arocha <arocha.grafico@gmail.com>"
+    }
+  }
+}
